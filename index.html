@@ -37,7 +37,7 @@ footer{padding:40px 24px;font-size:.85rem}footer a{color:#fff;margin:0 6px}</sty
 <dialog><h2>Your cart</h2><div id="list"></div><p id="sum"></p><p>No payment now. We make it once 30 people pre-order.</p>
 <label>Name<input id="n" autocomplete="name"></label><label>Email<input id="e" type="email" autocomplete="email"></label><label>Phone number<input id="c" type="tel" autocomplete="tel"></label>
 <p id="msg" role="status"></p><button type="button" class="btn" id="go">Confirm</button><button type="button" class="btn" id="x" style="background:#000;color:#fff">Close</button></dialog>
-<footer><p>Images are concept previews, not photos of finished pieces. Your order details are emailed to VEEXOZ through FormSubmit.</p><p><a href="https://instagram.com/byveexoz">Instagram</a><a href="https://youtube.com/@byveexoz">YouTube</a><a href="mailto:veexozclo@gmail.com">Email</a></p></footer>
+<footer><p>Images are concept previews, not photos of finished pieces. Your name, email, number and order are saved by VEEXOZ using Google.</p><p><a href="https://instagram.com/byveexoz">Instagram</a><a href="https://youtube.com/@byveexoz">YouTube</a><a href="mailto:veexozclo@gmail.com">Email</a></p></footer>
 <script>const $=s=>document.querySelector(s),views=document.querySelectorAll('.view');
 function route(){const h=location.hash.slice(1),v=[...views].find(x=>x.id===h);views.forEach(x=>x.hidden=x!==v);$('#home').hidden=!!v;$('details').open=false;scrollTo(0,0)}
 addEventListener('hashchange',route);route();
@@ -58,7 +58,7 @@ $('#cartbtn').onclick=open_;draw();
 $('#x').onclick=()=>$('dialog').close();
 $('#go').onclick=async()=>{const n=$('#n').value.trim(),c=$('#c').value.trim(),e=$('#e').value.trim(),m=$('#msg');if(!n||!c||!$('#e').checkValidity()||!e){m.textContent='Add your name, a valid email and phone number.';return}
 $('#go').disabled=true;m.textContent='Sending…';
-try{const r=await fetch('https://formsubmit.co/ajax/veexozclo@gmail.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'VEEXOZ pre-order from '+n,Name:n,email:e,Phone:c,Order:cart.map(x=>`${x.name}, ${x.size} x ${x.q}`).join('; '),Total:money(total())})});
-const d=await r.json();if(String(d.success)!=='true')throw 0;cart=[];draw();m.textContent='Pre-order sent. We will contact you.'}
+try{const r=await fetch('https://script.google.com/macros/s/AKfycbxcb3QA5uuCmPkM0nkVbmYVGQRvSbTvHvPEq1tSG_YFl4LoSQ4IOJQyqPD140qacN3G/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({_subject:'VEEXOZ pre-order from '+n,Name:n,Email:e,Number:c,Order:cart.map(x=>`${x.name}, ${x.size} x ${x.q}`).join('; '),Total:money(total())})});
+const d=await r.json();if(String(d.success)!=='true')throw 0;cart=[];draw();m.textContent='You’re on the list! We’ll notify you when the set comes out.'}
 catch(e){m.textContent='It did not send. Please message @byveexoz on Instagram with your order.'}
 $('#go').disabled=false};</script></body></html>
