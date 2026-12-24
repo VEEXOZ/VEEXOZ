@@ -558,13 +558,8 @@ async function submitPreorder(event) {
     state.cart = [];
     persist();
     renderCartChrome();
-    msg.className = "status";
-    msg.textContent =
-      "Your pre-order is recorded. You will be notified when it comes out.";
-    $("#preorder-form").reset();
-    setTimeout(() => {
-      location.hash = "#history";
-    }, 1400);
+    render();
+    $("#success-dialog").showModal();
   } catch {
     msg.className = "err";
     msg.textContent = "It did not send. Please email veexozclo@gmail.com or message @byveexoz on Instagram.";
@@ -667,6 +662,14 @@ function bindChrome() {
     location.hash = "#cart";
   });
   $("#chart-close").addEventListener("click", () => $("#chart-dialog").close());
+  $("#success-close").addEventListener("click", () => {
+    $("#success-dialog").close();
+    location.hash = "#home";
+  });
+  $("#success-history").addEventListener("click", () => {
+    $("#success-dialog").close();
+    location.hash = "#history";
+  });
 
   window.addEventListener("hashchange", route);
   window.addEventListener(

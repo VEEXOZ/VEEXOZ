@@ -751,6 +751,72 @@ dialog::backdrop {
   margin: 0 0 16px;
 }
 
+#success-dialog {
+  width: min(92vw, 420px);
+  border: 2px solid var(--lime);
+  background: var(--black);
+  color: var(--white);
+  text-align: center;
+  padding: 28px 22px 22px;
+}
+
+#success-dialog::backdrop {
+  background: rgba(8, 8, 8, 0.78);
+}
+
+.success-mark {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  background: var(--lime);
+  color: var(--black);
+  display: grid;
+  place-items: center;
+}
+
+.success-mark svg {
+  width: 36px;
+  height: 36px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#success-dialog h2 {
+  margin: 0 0 12px;
+  color: var(--lime);
+  font-size: 1.55rem;
+  letter-spacing: 0.02em;
+}
+
+.success-copy,
+.success-signoff {
+  margin: 0;
+  color: var(--white);
+  font-weight: 700;
+}
+
+.success-signoff {
+  margin-top: 4px;
+  color: var(--lime);
+  letter-spacing: 0.08em;
+}
+
+.success-note {
+  margin: 14px 0 18px;
+  color: rgba(245, 245, 247, 0.72);
+  font-size: 0.92rem;
+}
+
+#success-dialog .btn.ghost {
+  margin-top: 8px;
+  color: var(--white);
+  border-color: rgba(245, 245, 247, 0.35);
+}
+
 .empty {
   color: var(--muted);
 }
