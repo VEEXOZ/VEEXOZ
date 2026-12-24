@@ -4,12 +4,14 @@
   <meta charset="utf-8">
   <title>VEEXOZ</title>
   <script>
-    const path = location.pathname.replace(/\/+$/, "").split("/").pop() || "home";
+    const path = (location.pathname.replace(/\/+$/, "").split("/").pop() || "home").replace(/\.html$/i, "");
     const map = {
-      hoodie: "hoodie",
-      pants: "pants",
-      "colorblock-hoodie": "hoodie",
-      "colorblock-sweatpants": "pants",
+      hoodie: "black-n-grey-hoodie",
+      pants: "black-n-grey-pants",
+      "colorblock-hoodie": "black-n-grey-hoodie",
+      "colorblock-sweatpants": "black-n-grey-pants",
+      "black-n-grey-hoodie": "black-n-grey-hoodie",
+      "black-n-grey-pants": "black-n-grey-pants",
       cart: "cart",
       favorites: "favorites",
       history: "history",
