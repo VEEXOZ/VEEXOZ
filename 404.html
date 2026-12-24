@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>VEEXOZ</title>
+  <script>
+    const path = location.pathname.replace(/\/+$/, "").split("/").pop() || "home";
+    const map = {
+      hoodie: "hoodie",
+      pants: "pants",
+      "colorblock-hoodie": "hoodie",
+      "colorblock-sweatpants": "pants",
+      cart: "cart",
+      favorites: "favorites",
+      history: "history",
+      contact: "contact",
+    };
+    location.replace("/#" + (map[path] || "home"));
+  </script>
+</head>
+<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#f5f5f7;color:#080808;font-family:Segoe UI,Arial,sans-serif">
+  <p><a href="/#home" style="color:#080808;font-weight:800">Continue to VEEXOZ</a></p>
+</body>
+</html>
