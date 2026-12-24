@@ -1,13 +1,21 @@
 const ENDPOINT =
   "https://script.google.com/macros/s/AKfycbxcb3QA5uuCmPkM0nkVbmYVGQRvSbTvHvPEq1tSG_YFl4LoSQ4IOJQyqPD140qacN3G/exec";
 
-const PRICE = 499000;
+const PRICE = 449000;
+const SET_DISCOUNT_RATE = 0.15;
+const HOODIE_ID = "black-n-grey-hoodie";
+const PANTS_ID = "black-n-grey-pants";
 const SIZES = ["S", "M", "L", "XL", "XXL"];
 const STORAGE = {
   cart: "veexoz.cart",
   favorites: "veexoz.favorites",
   history: "veexoz.history",
 };
+
+// No active promo codes yet. Add future codes with this shape:
+//   SAVE10: { type: "percent", value: 10 }
+//   FLAT50K: { type: "fixed", value: 50000 }
+const PROMO_CODES = {};
 
 const PRODUCT_ID_ALIASES = {
   hoodie: "black-n-grey-hoodie",
@@ -100,24 +108,97 @@ function cartCount(cart) {
   return cart.reduce((sum, item) => sum + item.qty, 0);
 }
 
-function cartTotal(cart) {
+function cartSubtotal(cart) {
   return cart.reduce((sum, item) => sum + item.qty * PRICE, 0);
 }
 
-function buildOrderText(cart) {
-  return cart
-    .map((item) => `${PRODUCTS[canonicalProductId(item.id)]?.name || item.name}, ${item.size} x ${item.qty}`)
-    .join("; ");
+function productQty(cart, productId) {
+  return cart.reduce((sum, item) => {
+    return canonicalProductId(item.id) === productId ? sum + item.qty : sum;
+  }, 0);
 }
 
-function buildPreorderPayload({ name, email, number, cart }) {
+function setDiscountInfo(cart) {
+  const hoodieQty = productQty(cart, HOODIE_ID);
+  const pantsQty = productQty(cart, PANTS_ID);
+  const sets = Math.min(hoodieQty, pantsQty);
+  const amount = Math.round(sets * PRICE * 2 * SET_DISCOUNT_RATE);
+  return { hoodieQty, pantsQty, sets, amount };
+}
+
+function setDiscountHint(cart) {
+  const { hoodieQty, pantsQty, sets } = setDiscountInfo(cart);
+  if (sets > 0 || (!hoodieQty && !pantsQty)) return "";
+  if (hoodieQty && !pantsQty) return "Add the Black n' Grey Sweatpants to save 15% on the set";
+  if (pantsQty && !hoodieQty) return "Add the Black n' Grey Hoodie to save 15% on the set";
+  return "";
+}
+
+function normalizePromoCode(code) {
+  return String(code || "")
+    .trim()
+    .toUpperCase();
+}
+
+function lookupPromo(code) {
+  const key = normalizePromoCode(code);
+  if (!key || !Object.prototype.hasOwnProperty.call(PROMO_CODES, key)) return null;
+  return { key, def: PROMO_CODES[key] };
+}
+
+function promoDiscountAmount(afterSet, promoCode) {
+  const promo = lookupPromo(promoCode);
+  if (!promo || afterSet <= 0) return 0;
+  const { type, value } = promo.def || {};
+  if (type === "percent") return Math.min(afterSet, Math.round(afterSet * (Number(value) || 0) / 100));
+  if (type === "fixed") return Math.min(afterSet, Math.max(0, Number(value) || 0));
+  return 0;
+}
+
+function cartPricing(cart, promoCode = state?.promo?.applied || "") {
+  const subtotal = cartSubtotal(cart);
+  const set = setDiscountInfo(cart);
+  const afterSet = Math.max(0, subtotal - set.amount);
+  const appliedPromo = lookupPromo(promoCode) ? normalizePromoCode(promoCode) : "";
+  const promoAmount = appliedPromo ? promoDiscountAmount(afterSet, appliedPromo) : 0;
+  return {
+    subtotal,
+    set,
+    afterSet,
+    promoCode: appliedPromo,
+    promoAmount,
+    total: Math.max(0, afterSet - promoAmount),
+    hint: setDiscountHint(cart),
+  };
+}
+
+function cartTotal(cart, promoCode) {
+  return cartPricing(cart, promoCode).total;
+}
+
+function buildOrderText(cart, pricing = cartPricing(cart)) {
+  const items = cart
+    .map((item) => `${PRODUCTS[canonicalProductId(item.id)]?.name || item.name}, ${item.size} x ${item.qty}`)
+    .join("; ");
+  const notes = [];
+  if (pricing.set.amount) {
+    notes.push(`Set Discount (15% off): -${formatUZS(pricing.set.amount)}`);
+  }
+  if (pricing.promoCode && pricing.promoAmount) {
+    notes.push(`Promo Code ${pricing.promoCode}: -${formatUZS(pricing.promoAmount)}`);
+  }
+  return notes.length ? `${items}; ${notes.join("; ")}` : items;
+}
+
+function buildPreorderPayload({ name, email, number, cart, promoCode }) {
+  const pricing = cartPricing(cart, promoCode);
   return {
     _subject: `VEEXOZ pre-order from ${name}`,
     Name: name,
     Email: email,
     Number: number,
-    Order: buildOrderText(cart),
-    Total: formatUZS(cartTotal(cart)),
+    Order: buildOrderText(cart, pricing),
+    Total: formatUZS(pricing.total),
   };
 }
 
@@ -128,6 +209,16 @@ const state = {
   productUi: {
     "black-n-grey-hoodie": { size: "", qty: 1, slide: 0 },
     "black-n-grey-pants": { size: "", qty: 1, slide: 0 },
+  },
+  promo: {
+    input: "",
+    applied: "",
+    error: "",
+  },
+  checkoutDraft: {
+    name: "",
+    email: "",
+    number: "",
   },
   scrollTimer: 0,
 };
@@ -188,6 +279,33 @@ function migrateStoredProductIds() {
 }
 
 migrateStoredProductIds();
+
+function migrateHistoryPrices() {
+  let changed = false;
+  state.history = state.history.map((order) => {
+    if (!order || !Array.isArray(order.items) || !order.items.length) return order;
+    const qty = order.items.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
+    if (!qty) return order;
+    if (order.total !== qty * 499000) return order;
+    const pricing = cartPricing(order.items, order.promoCode || "");
+    if (order.total === pricing.total && order.subtotal === pricing.subtotal) return order;
+    changed = true;
+    return {
+      ...order,
+      subtotal: pricing.subtotal,
+      setDiscount: pricing.set.amount,
+      promoCode: pricing.promoCode,
+      promoDiscount: pricing.promoAmount,
+      total: pricing.total,
+      order: order.order && String(order.order).includes("Set Discount")
+        ? order.order
+        : buildOrderText(order.items, pricing),
+    };
+  });
+  if (changed) persist();
+}
+
+migrateHistoryPrices();
 
 function currentRoute() {
   const hash = (location.hash || "#home").slice(1);
@@ -292,15 +410,116 @@ function removeCartItem(index) {
 
 function renderCartChrome() {
   const count = cartCount(state.cart);
+  const pricing = cartPricing(state.cart);
   const badge = $("#float-badge");
   const totalEl = $("#float-total");
   badge.textContent = String(count);
   badge.hidden = count === 0;
-  totalEl.textContent = formatAmount(cartTotal(state.cart));
+  totalEl.textContent = formatAmount(pricing.total);
   $("#float-cart").setAttribute(
     "aria-label",
-    count ? `Cart, ${count} items, ${formatUZS(cartTotal(state.cart))}` : "Cart, empty"
+    count ? `Cart, ${count} items, ${formatUZS(pricing.total)}` : "Cart, empty"
   );
+}
+
+function setCalloutMarkup() {
+  return `
+    <aside class="set-callout">
+      <p class="set-callout-kicker">Set offer</p>
+      <p>Buy the Black n' Grey Hoodie and Black n' Grey Sweatpants together for an automatic <strong>15% set discount</strong>.</p>
+    </aside>
+  `;
+}
+
+function captureCheckoutDraft() {
+  const name = $("#pre-name");
+  const email = $("#pre-email");
+  const number = $("#pre-number");
+  const promo = $("#promo-code");
+  if (name) state.checkoutDraft.name = name.value;
+  if (email) state.checkoutDraft.email = email.value;
+  if (number) state.checkoutDraft.number = number.value;
+  if (promo) state.promo.input = promo.value;
+}
+
+function restoreCheckoutDraft() {
+  const name = $("#pre-name");
+  const email = $("#pre-email");
+  const number = $("#pre-number");
+  const promo = $("#promo-code");
+  if (name) name.value = state.checkoutDraft.name;
+  if (email) email.value = state.checkoutDraft.email;
+  if (number) number.value = state.checkoutDraft.number;
+  if (promo) promo.value = state.promo.input;
+}
+
+function applyPromoCode() {
+  captureCheckoutDraft();
+  const entered = normalizePromoCode(state.promo.input);
+  state.promo.input = entered;
+  if (!entered || !lookupPromo(entered)) {
+    state.promo.applied = "";
+    state.promo.error = "Invalid or expired promo code";
+    renderCart();
+    renderCartChrome();
+    return;
+  }
+  state.promo.applied = entered;
+  state.promo.error = "";
+  renderCart();
+  renderCartChrome();
+}
+
+function removePromoCode() {
+  captureCheckoutDraft();
+  state.promo.applied = "";
+  state.promo.error = "";
+  state.promo.input = "";
+  renderCart();
+  renderCartChrome();
+}
+
+function cartSummaryMarkup(pricing) {
+  const setRow = pricing.set.amount
+    ? `<div class="cart-summary-row discount"><span>Set Discount (15% off)</span><span>-${formatUZS(pricing.set.amount)}</span></div>`
+    : "";
+  const hint = pricing.hint ? `<p class="set-hint">${pricing.hint}</p>` : "";
+  const promoRow = pricing.promoAmount
+    ? `<div class="cart-summary-row discount"><span>Promo Discount</span><span>-${formatUZS(pricing.promoAmount)}</span></div>`
+    : "";
+  return `
+    <div class="cart-summary" id="cart-summary">
+      <div class="cart-summary-row"><span>Subtotal</span><span>${formatUZS(pricing.subtotal)}</span></div>
+      ${setRow}
+      ${hint}
+      ${promoRow}
+      <div class="cart-summary-row total"><span>Total</span><span>${formatUZS(pricing.total)}</span></div>
+    </div>
+  `;
+}
+
+function promoMarkup() {
+  if (state.promo.applied && lookupPromo(state.promo.applied)) {
+    return `
+      <div class="promo-box">
+        <p class="promo-label">Promo code</p>
+        <div class="promo-pill">
+          <span>${state.promo.applied}</span>
+          <button type="button" class="promo-remove" id="promo-remove">Remove</button>
+        </div>
+      </div>
+    `;
+  }
+  return `
+    <div class="promo-box">
+      <label class="promo-label" for="promo-code">Promo code</label>
+      <div class="promo-row">
+        <input id="promo-code" name="promo" autocomplete="off" spellcheck="false" placeholder="Enter code">
+        <button type="button" class="btn" id="promo-apply">Apply</button>
+      </div>
+      <p id="promo-msg" class="err" role="alert">${state.promo.error || ""}</p>
+    </div>
+  `;
 }
 
 function galleryMarkup(product) {
@@ -339,6 +558,7 @@ function renderProduct(productId) {
         <p class="kicker">VXZ</p>
         <h1>${product.name}</h1>
         <p class="price">${formatUZS(product.price)}</p>
+        ${setCalloutMarkup()}
         <p class="lede">${product.description}</p>
         <div class="section-label">
           <h2>Size</h2>
@@ -489,7 +709,10 @@ function openChart(productId) {
 
 function renderCart() {
   const root = $("#view-cart");
+  captureCheckoutDraft();
   if (!state.cart.length) {
+    state.promo.applied = "";
+    state.promo.error = "";
     root.innerHTML = `
       <div class="panel">
         <h1>Cart</h1>
@@ -499,6 +722,12 @@ function renderCart() {
     `;
     return;
   }
+
+  if (state.promo.applied && !lookupPromo(state.promo.applied)) {
+    state.promo.applied = "";
+  }
+
+  const pricing = cartPricing(state.cart);
 
   root.innerHTML = `
     <div class="panel stack">
@@ -523,7 +752,8 @@ function renderCart() {
           `;
         })
         .join("")}
-      <p class="price">Total ${formatUZS(cartTotal(state.cart))}</p>
+      ${cartSummaryMarkup(pricing)}
+      ${promoMarkup()}
       <p class="muted">No payment now. Leave your contact and we will notify you when the drop comes out.</p>
       <form id="preorder-form" class="stack" novalidate>
         <label>Name<input id="pre-name" name="Name" autocomplete="name" required></label>
@@ -535,12 +765,27 @@ function renderCart() {
     </div>
   `;
 
+  restoreCheckoutDraft();
+
   $$("[data-cart-qty]", root).forEach((btn) => {
     btn.addEventListener("click", () => updateCartItem(Number(btn.dataset.cartQty), Number(btn.dataset.d)));
   });
   $$("[data-remove]", root).forEach((btn) => {
     btn.addEventListener("click", () => removeCartItem(Number(btn.dataset.remove)));
   });
+  const applyBtn = $("#promo-apply", root);
+  if (applyBtn) applyBtn.addEventListener("click", applyPromoCode);
+  const promoInput = $("#promo-code", root);
+  if (promoInput) {
+    promoInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        applyPromoCode();
+      }
+    });
+  }
+  const removeBtn = $("#promo-remove", root);
+  if (removeBtn) removeBtn.addEventListener("click", removePromoCode);
   $("#preorder-form").addEventListener("submit", submitPreorder);
 }
 
@@ -570,7 +815,14 @@ async function submitPreorder(event) {
     return;
   }
 
-  const payload = buildPreorderPayload({ name, email, number, cart: state.cart });
+  const pricing = cartPricing(state.cart);
+  const payload = buildPreorderPayload({
+    name,
+    email,
+    number,
+    cart: state.cart,
+    promoCode: state.promo.applied,
+  });
   window.__veexozLastPayload = payload;
   submit.disabled = true;
   msg.className = "status";
@@ -592,10 +844,18 @@ async function submitPreorder(event) {
       email,
       number,
       items: state.cart.map((item) => ({ ...item })),
-      total: cartTotal(state.cart),
+      subtotal: pricing.subtotal,
+      setDiscount: pricing.set.amount,
+      promoCode: pricing.promoCode,
+      promoDiscount: pricing.promoAmount,
+      total: pricing.total,
       order: payload.Order,
     });
     state.cart = [];
+    state.promo.applied = "";
+    state.promo.input = "";
+    state.promo.error = "";
+    state.checkoutDraft = { name: "", email: "", number: "" };
     persist();
     renderCartChrome();
     render();
@@ -733,10 +993,14 @@ function bindChrome() {
 
 window.VEEXOZ = {
   buildPreorderPayload,
+  cartPricing,
+  cartTotal,
   formatAmount,
   formatUZS,
   PRODUCTS,
   PRODUCT_ID_ALIASES,
+  PROMO_CODES,
+  PRICE,
   canonicalProductId,
   ENDPOINT,
   getState: () => state,
