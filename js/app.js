@@ -9,17 +9,24 @@ const STORAGE = {
   history: "veexoz.history",
 };
 
+const PRODUCT_ID_ALIASES = {
+  hoodie: "black-n-grey-hoodie",
+  pants: "black-n-grey-pants",
+  "colorblock-hoodie": "black-n-grey-hoodie",
+  "colorblock-sweatpants": "black-n-grey-pants",
+};
+
 const PRODUCTS = {
-  hoodie: {
-    id: "hoodie",
+  "black-n-grey-hoodie": {
+    id: "black-n-grey-hoodie",
     name: "Black n' Grey Hoodie",
     price: PRICE,
     description:
       "Oversized Black n' Grey hoodie with a kangaroo pocket, ribbed cuffs and hem, and the VEEXOZ bolt on the chest.",
     images: [
-      { src: "products/colorblock-hoodie-front.jpg", alt: "Black n' Grey Hoodie front view", label: "Front" },
-      { src: "products/colorblock-hoodie-back.jpg", alt: "Black n' Grey Hoodie back view", label: "Back" },
-      { src: "products/colorblock-hoodie-cuff.jpg", alt: "Black n' Grey Hoodie ribbed cuff with woven VEEXOZ tag", label: "Cuff tag" },
+      { src: "products/black-n-grey-hoodie-front.jpg", alt: "Black n' Grey Hoodie front view", label: "Front" },
+      { src: "products/black-n-grey-hoodie-back.jpg", alt: "Black n' Grey Hoodie back view", label: "Back" },
+      { src: "products/black-n-grey-hoodie-cuff.jpg", alt: "Black n' Grey Hoodie ribbed cuff with woven VEEXOZ tag", label: "Cuff tag" },
     ],
     chart: {
       title: "Black n' Grey Hoodie size chart (cm)",
@@ -33,15 +40,15 @@ const PRODUCTS = {
       ],
     },
   },
-  pants: {
-    id: "pants",
+  "black-n-grey-pants": {
+    id: "black-n-grey-pants",
     name: "Black n' Grey Sweatpants",
     price: PRICE,
     description:
       "Wide-leg Black n' Grey sweatpants with a drawstring waist and the VEEXOZ bolt on the left hip. Cut to match the hoodie.",
     images: [
-      { src: "products/colorblock-sweatpants-front.jpg", alt: "Black n' Grey Sweatpants front view", label: "Front" },
-      { src: "products/colorblock-sweatpants-back.jpg", alt: "Black n' Grey Sweatpants back view", label: "Back" },
+      { src: "products/black-n-grey-pants-front.jpg", alt: "Black n' Grey Sweatpants front view", label: "Front" },
+      { src: "products/black-n-grey-pants-back.jpg", alt: "Black n' Grey Sweatpants back view", label: "Back" },
     ],
     chart: {
       title: "Black n' Grey Sweatpants size chart (cm)",
@@ -77,6 +84,10 @@ function save(key, value) {
   }
 }
 
+function canonicalProductId(id) {
+  return PRODUCT_ID_ALIASES[id] || id;
+}
+
 function formatAmount(n) {
   return Math.round(n).toLocaleString("ru-RU");
 }
@@ -95,7 +106,7 @@ function cartTotal(cart) {
 
 function buildOrderText(cart) {
   return cart
-    .map((item) => `${PRODUCTS[item.id]?.name || item.name}, ${item.size} x ${item.qty}`)
+    .map((item) => `${PRODUCTS[canonicalProductId(item.id)]?.name || item.name}, ${item.size} x ${item.qty}`)
     .join("; ");
 }
 
@@ -115,8 +126,8 @@ const state = {
   favorites: load(STORAGE.favorites, []),
   history: load(STORAGE.history, []),
   productUi: {
-    hoodie: { size: "", qty: 1, slide: 0 },
-    pants: { size: "", qty: 1, slide: 0 },
+    "black-n-grey-hoodie": { size: "", qty: 1, slide: 0 },
+    "black-n-grey-pants": { size: "", qty: 1, slide: 0 },
   },
   scrollTimer: 0,
 };
@@ -127,38 +138,60 @@ function persist() {
   save(STORAGE.history, state.history);
 }
 
-function refreshStoredNames() {
+function migrateStoredProductIds() {
   let changed = false;
-  state.cart = state.cart.map((item) => {
-    const name = PRODUCTS[item.id]?.name;
-    if (!name || item.name === name) return item;
+
+  const mapItem = (item) => {
+    if (!item || typeof item !== "object") return item;
+    const nextId = canonicalProductId(item.id);
+    const name = PRODUCTS[nextId]?.name;
+    if (nextId === item.id && (!name || item.name === name)) return item;
     changed = true;
-    return { ...item, name };
-  });
+    return { ...item, id: nextId, name: name || item.name };
+  };
+
+  const mergedCart = [];
+  for (const item of state.cart) {
+    const mapped = mapItem(item);
+    const existing = mergedCart.find((row) => row.id === mapped.id && row.size === mapped.size);
+    if (existing) {
+      existing.qty = Math.min(10, existing.qty + (mapped.qty || 0));
+      changed = true;
+    } else {
+      mergedCart.push(mapped);
+    }
+  }
+  state.cart = mergedCart;
+
+  const nextFavorites = [];
+  for (const id of state.favorites) {
+    const nextId = canonicalProductId(id);
+    if (nextId !== id) changed = true;
+    if (!nextFavorites.includes(nextId)) nextFavorites.push(nextId);
+    else changed = true;
+  }
+  state.favorites = nextFavorites;
+
   state.history = state.history.map((order) => {
     const orderText = String(order.order || "")
       .replaceAll("Colorblock", "Black n' Grey")
       .replaceAll("colorblock", "Black n' Grey");
-    const items = (order.items || []).map((item) => {
-      const name = PRODUCTS[item.id]?.name;
-      if (!name || item.name === name) return item;
-      changed = true;
-      return { ...item, name };
-    });
+    const items = (order.items || []).map(mapItem);
     if (orderText === order.order && items.every((item, index) => item === (order.items || [])[index])) {
       return order;
     }
     changed = true;
     return { ...order, order: orderText, items };
   });
+
   if (changed) persist();
 }
 
-refreshStoredNames();
+migrateStoredProductIds();
 
 function currentRoute() {
   const hash = (location.hash || "#home").slice(1);
-  return hash || "home";
+  return canonicalProductId(hash || "home");
 }
 
 function setMenu(open) {
@@ -170,7 +203,11 @@ function setMenu(open) {
 }
 
 function route() {
+  const rawHash = (location.hash || "#home").slice(1) || "home";
   const routeName = currentRoute();
+  if (routeName !== rawHash && PRODUCTS[routeName]) {
+    history.replaceState(null, "", `#${routeName}`);
+  }
   const views = $$("[data-view]");
   const known = views.some((view) => view.dataset.view === routeName);
   const active = known ? routeName : "home";
@@ -189,8 +226,8 @@ function route() {
 
   const titles = {
     home: "VEEXOZ | VXZ",
-    hoodie: "Black n' Grey Hoodie | VEEXOZ",
-    pants: "Black n' Grey Sweatpants | VEEXOZ",
+    "black-n-grey-hoodie": "Black n' Grey Hoodie | VEEXOZ",
+    "black-n-grey-pants": "Black n' Grey Sweatpants | VEEXOZ",
     history: "Purchase History | VEEXOZ",
     favorites: "Favorites | VEEXOZ",
     cart: "Cart | VEEXOZ",
@@ -203,17 +240,19 @@ function route() {
 }
 
 function isFavorite(id) {
-  return state.favorites.includes(id);
+  return state.favorites.includes(canonicalProductId(id));
 }
 
 function toggleFavorite(id) {
-  if (isFavorite(id)) state.favorites = state.favorites.filter((item) => item !== id);
-  else state.favorites = [...state.favorites, id];
+  const productId = canonicalProductId(id);
+  if (isFavorite(productId)) state.favorites = state.favorites.filter((item) => item !== productId);
+  else state.favorites = [...state.favorites, productId];
   persist();
   render();
 }
 
 function addToCart(productId) {
+  productId = canonicalProductId(productId);
   const product = PRODUCTS[productId];
   const ui = state.productUi[productId];
   if (!ui.size) return false;
@@ -288,6 +327,7 @@ function galleryMarkup(product) {
 }
 
 function renderProduct(productId) {
+  productId = canonicalProductId(productId);
   const product = PRODUCTS[productId];
   const ui = state.productUi[productId];
   const root = $(`#view-${productId}`);
@@ -465,7 +505,7 @@ function renderCart() {
       <h1>Cart</h1>
       ${state.cart
         .map((item, index) => {
-          const product = PRODUCTS[item.id];
+          const product = PRODUCTS[canonicalProductId(item.id)];
           return `
             <div class="line-item">
               <img src="${product.images[0].src}" alt="${product.name}">
@@ -570,7 +610,7 @@ async function submitPreorder(event) {
 
 function renderFavorites() {
   const root = $("#view-favorites");
-  const items = state.favorites.map((id) => PRODUCTS[id]).filter(Boolean);
+  const items = state.favorites.map((id) => PRODUCTS[canonicalProductId(id)]).filter(Boolean);
   if (!items.length) {
     root.innerHTML = `
       <div class="panel">
@@ -636,8 +676,8 @@ function renderHistory() {
 }
 
 function render() {
-  renderProduct("hoodie");
-  renderProduct("pants");
+  renderProduct("black-n-grey-hoodie");
+  renderProduct("black-n-grey-pants");
   renderCart();
   renderFavorites();
   renderHistory();
@@ -685,7 +725,7 @@ function bindChrome() {
   );
   document.addEventListener("keydown", (event) => {
     const routeName = currentRoute();
-    if (routeName !== "hoodie" && routeName !== "pants") return;
+    if (routeName !== "black-n-grey-hoodie" && routeName !== "black-n-grey-pants") return;
     if (event.key === "ArrowRight") setSlide(routeName, state.productUi[routeName].slide + 1);
     if (event.key === "ArrowLeft") setSlide(routeName, state.productUi[routeName].slide - 1);
   });
@@ -696,6 +736,8 @@ window.VEEXOZ = {
   formatAmount,
   formatUZS,
   PRODUCTS,
+  PRODUCT_ID_ALIASES,
+  canonicalProductId,
   ENDPOINT,
   getState: () => state,
 };
