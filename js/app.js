@@ -206,7 +206,12 @@ function addToCart(productId) {
 function updateCartItem(index, delta) {
   const item = state.cart[index];
   if (!item) return;
-  item.qty = Math.min(10, Math.max(1, item.qty + delta));
+  const nextQty = item.qty + delta;
+  if (nextQty < 1) {
+    removeCartItem(index);
+    return;
+  }
+  item.qty = Math.min(10, nextQty);
   persist();
   render();
 }
