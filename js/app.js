@@ -12,17 +12,17 @@ const STORAGE = {
 const PRODUCTS = {
   hoodie: {
     id: "hoodie",
-    name: "Colorblock Hoodie",
+    name: "Black n' Grey Hoodie",
     price: PRICE,
     description:
-      "Oversized colorblock hoodie with a kangaroo pocket, ribbed cuffs and hem, and the VEEXOZ bolt on the chest.",
+      "Oversized Black n' Grey hoodie with a kangaroo pocket, ribbed cuffs and hem, and the VEEXOZ bolt on the chest.",
     images: [
-      { src: "products/colorblock-hoodie-front.jpg", alt: "Colorblock Hoodie front view", label: "Front" },
-      { src: "products/colorblock-hoodie-back.jpg", alt: "Colorblock Hoodie back view", label: "Back" },
-      { src: "products/colorblock-hoodie-cuff.jpg", alt: "Colorblock Hoodie ribbed cuff with woven VEEXOZ tag", label: "Cuff tag" },
+      { src: "products/colorblock-hoodie-front.jpg", alt: "Black n' Grey Hoodie front view", label: "Front" },
+      { src: "products/colorblock-hoodie-back.jpg", alt: "Black n' Grey Hoodie back view", label: "Back" },
+      { src: "products/colorblock-hoodie-cuff.jpg", alt: "Black n' Grey Hoodie ribbed cuff with woven VEEXOZ tag", label: "Cuff tag" },
     ],
     chart: {
-      title: "Colorblock Hoodie size chart (cm)",
+      title: "Black n' Grey Hoodie size chart (cm)",
       headers: ["Size", "Chest", "Length", "Sleeve"],
       rows: [
         ["S", "112", "68", "60"],
@@ -35,16 +35,16 @@ const PRODUCTS = {
   },
   pants: {
     id: "pants",
-    name: "Colorblock Sweatpants",
+    name: "Black n' Grey Sweatpants",
     price: PRICE,
     description:
-      "Wide-leg colorblock sweatpants with a drawstring waist and the VEEXOZ bolt on the left hip. Cut to match the hoodie.",
+      "Wide-leg Black n' Grey sweatpants with a drawstring waist and the VEEXOZ bolt on the left hip. Cut to match the hoodie.",
     images: [
-      { src: "products/colorblock-sweatpants-front.jpg", alt: "Colorblock Sweatpants front view", label: "Front" },
-      { src: "products/colorblock-sweatpants-back.jpg", alt: "Colorblock Sweatpants back view", label: "Back" },
+      { src: "products/colorblock-sweatpants-front.jpg", alt: "Black n' Grey Sweatpants front view", label: "Front" },
+      { src: "products/colorblock-sweatpants-back.jpg", alt: "Black n' Grey Sweatpants back view", label: "Back" },
     ],
     chart: {
-      title: "Colorblock Sweatpants size chart (cm)",
+      title: "Black n' Grey Sweatpants size chart (cm)",
       headers: ["Size", "Waist", "Hip", "Length"],
       rows: [
         ["S", "72–80", "108", "102"],
@@ -95,7 +95,7 @@ function cartTotal(cart) {
 
 function buildOrderText(cart) {
   return cart
-    .map((item) => `${item.name}, ${item.size} x ${item.qty}`)
+    .map((item) => `${PRODUCTS[item.id]?.name || item.name}, ${item.size} x ${item.qty}`)
     .join("; ");
 }
 
@@ -126,6 +126,35 @@ function persist() {
   save(STORAGE.favorites, state.favorites);
   save(STORAGE.history, state.history);
 }
+
+function refreshStoredNames() {
+  let changed = false;
+  state.cart = state.cart.map((item) => {
+    const name = PRODUCTS[item.id]?.name;
+    if (!name || item.name === name) return item;
+    changed = true;
+    return { ...item, name };
+  });
+  state.history = state.history.map((order) => {
+    const orderText = String(order.order || "")
+      .replaceAll("Colorblock", "Black n' Grey")
+      .replaceAll("colorblock", "Black n' Grey");
+    const items = (order.items || []).map((item) => {
+      const name = PRODUCTS[item.id]?.name;
+      if (!name || item.name === name) return item;
+      changed = true;
+      return { ...item, name };
+    });
+    if (orderText === order.order && items.every((item, index) => item === (order.items || [])[index])) {
+      return order;
+    }
+    changed = true;
+    return { ...order, order: orderText, items };
+  });
+  if (changed) persist();
+}
+
+refreshStoredNames();
 
 function currentRoute() {
   const hash = (location.hash || "#home").slice(1);
@@ -159,9 +188,9 @@ function route() {
   });
 
   const titles = {
-    home: "VEEXOZ | VXZ V.1",
-    hoodie: "Colorblock Hoodie | VEEXOZ",
-    pants: "Colorblock Sweatpants | VEEXOZ",
+    home: "VEEXOZ | VXZ",
+    hoodie: "Black n' Grey Hoodie | VEEXOZ",
+    pants: "Black n' Grey Sweatpants | VEEXOZ",
     history: "Purchase History | VEEXOZ",
     favorites: "Favorites | VEEXOZ",
     cart: "Cart | VEEXOZ",
@@ -267,7 +296,7 @@ function renderProduct(productId) {
     <div class="product-layout">
       ${galleryMarkup(product)}
       <div class="product-info">
-        <p class="kicker">VXZ V.1</p>
+        <p class="kicker">VXZ</p>
         <h1>${product.name}</h1>
         <p class="price">${formatUZS(product.price)}</p>
         <p class="lede">${product.description}</p>
@@ -439,9 +468,9 @@ function renderCart() {
           const product = PRODUCTS[item.id];
           return `
             <div class="line-item">
-              <img src="${product.images[0].src}" alt="">
+              <img src="${product.images[0].src}" alt="${product.name}">
               <div>
-                <h3>${item.name}</h3>
+                <h3>${product.name}</h3>
                 <p class="muted">Size ${item.size} · ${formatUZS(PRICE)}</p>
                 <div class="qty">
                   <button type="button" data-cart-qty="${index}" data-d="-1" aria-label="Decrease quantity">−</button>
@@ -563,7 +592,7 @@ function renderFavorites() {
         .map(
           (product) => `
             <div class="fav-card">
-              <img src="${product.images[0].src}" alt="">
+              <img src="${product.images[0].src}" alt="${product.name}">
               <div>
                 <a href="#${product.id}"><strong>${product.name}</strong></a>
                 <p class="price">${formatUZS(product.price)}</p>
