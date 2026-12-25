@@ -944,7 +944,26 @@ function render() {
   renderCartChrome();
 }
 
+function currentTheme() {
+  return window.VEEXOZ_THEME?.get() === "dark" ? "dark" : "light";
+}
+
+function syncThemeToggle() {
+  const btn = $("#theme-toggle");
+  if (!btn) return;
+  const dark = currentTheme() === "dark";
+  btn.setAttribute("aria-pressed", String(dark));
+  btn.setAttribute("aria-label", dark ? "Switch to Light Side" : "Switch to Dark Side");
+  const label = $(".theme-toggle-label", btn);
+  if (label) label.textContent = dark ? "Dark" : "Light";
+}
+
 function bindChrome() {
+  syncThemeToggle();
+  $("#theme-toggle")?.addEventListener("click", () => {
+    window.VEEXOZ_THEME?.toggle();
+    syncThemeToggle();
+  });
   $("#menu-btn").addEventListener("click", () => {
     const open = $("#menu-btn").getAttribute("aria-expanded") !== "true";
     setMenu(open);
@@ -1004,6 +1023,7 @@ window.VEEXOZ = {
   canonicalProductId,
   ENDPOINT,
   getState: () => state,
+  getTheme: currentTheme,
 };
 
 bindChrome();
