@@ -17,7 +17,7 @@
     root.style.colorScheme = next === "dark" ? "dark" : "light";
     root.style.background = next === "dark" ? "#080808" : "#f5f5f7";
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", next === "dark" ? "#080808" : "#f5f5f7");
+    if (meta) meta.setAttribute("content", next === "dark" ? "#4b0082" : "#bdff00");
     return next;
   }
 

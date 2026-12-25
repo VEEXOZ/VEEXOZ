@@ -1,0 +1,16 @@
+{
+  "name": "VEEXOZ™",
+  "short_name": "VEEXOZ™",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f5f7",
+  "theme_color": "#bdff00",
+  "icons": [
+    {
+      "src": "favicon.png?v=5",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
