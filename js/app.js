@@ -760,7 +760,6 @@ function renderCart() {
         <label>Email<input id="pre-email" name="Email" type="email" autocomplete="email" required></label>
         <label>Phone number<input id="pre-number" name="Number" type="tel" autocomplete="tel" required></label>
         <button type="submit" class="btn wide" id="preorder-submit">Pre-order</button>
-        <p class="checkout-note">No payment required now — reserve your size and we'll contact you when Drop 1 is ready.</p>
         <p id="preorder-msg" class="status" role="status"></p>
       </form>
     </div>
