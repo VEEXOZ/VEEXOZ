@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>VEEXOZ | VXZ</title>
   <meta name="description" content="VEEXOZ VXZ Black n' Grey Hoodie and Black n' Grey Sweatpants. Pre-order the drop.">
-  <meta name="theme-color" content="#080808">
+  <meta name="theme-color" content="#f5f5f7">
+  <script src="js/theme.js"></script>
   <link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="brand/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
@@ -15,12 +16,19 @@
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
     <a class="brand" href="#home">
-      <img src="brand/logo-mark-lime.svg" alt="">
-      <span>VEEXOZ</span>
+      <img class="logo-light" src="brand/logo-mark.svg" alt="">
+      <img class="logo-dark" src="brand/logo-mark-white.svg" alt="">
+      <span>VEEXOZ<sup>™</sup></span>
     </a>
-    <button class="menu-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-panel">
-      <span></span><span></span><span></span>
-    </button>
+    <div class="header-actions">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to Dark Side">
+        <span class="theme-toggle-icon" aria-hidden="true"></span>
+        <span class="theme-toggle-label">Light</span>
+      </button>
+      <button class="menu-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-panel">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
   </header>
 
   <nav class="nav-panel" id="nav-panel" hidden>
