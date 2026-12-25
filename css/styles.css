@@ -1145,22 +1145,26 @@ dialog::backdrop {
 }
 
 @media (max-width: 420px) {
-  .theme-toggle-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
+  .site-header {
+    padding: 0 10px 0 12px;
   }
 
-  .theme-toggle {
-    width: 48px;
-    padding: 0;
+  .brand {
+    gap: 8px;
   }
 
   .brand span {
-    letter-spacing: 0.12em;
-    font-size: 0.86rem;
+    letter-spacing: 0.1em;
+    font-size: 0.82rem;
+  }
+
+  .theme-toggle {
+    padding: 0 10px;
+    gap: 6px;
+  }
+
+  .theme-toggle-label {
+    font-size: 0.74rem;
   }
 }
 
