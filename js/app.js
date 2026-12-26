@@ -31,6 +31,14 @@ const PRODUCTS = {
     price: PRICE,
     description:
       "Oversized Black n' Grey hoodie with a kangaroo pocket, ribbed cuffs and hem, and the VEEXOZ bolt on the chest.",
+    fit: [
+      "Heavyweight 420–460 GSM 3-thread loopback cotton fleece",
+      "Boxy, drop-shoulder silhouette",
+      "Structured double-layered no-drawstring hood",
+      "Heavyweight ribbed cuffs and hem",
+      "Woven VEEXOZ cuff tag",
+      "True to size for an oversized streetwear fit",
+    ],
     images: [
       { src: "products/black-n-grey-hoodie-front.jpg", alt: "Black n' Grey Hoodie front view", label: "Front" },
       { src: "products/black-n-grey-hoodie-back.jpg", alt: "Black n' Grey Hoodie back view", label: "Back" },
@@ -40,11 +48,11 @@ const PRODUCTS = {
       title: "Black n' Grey Hoodie size chart (cm)",
       headers: ["Size", "Chest", "Length", "Sleeve"],
       rows: [
-        ["S", "112", "68", "60"],
-        ["M", "118", "70", "62"],
-        ["L", "124", "72", "64"],
-        ["XL", "130", "74", "66"],
-        ["XXL", "136", "76", "68"],
+        ["S", "118", "65", "53"],
+        ["M", "124", "67", "54.5"],
+        ["L", "130", "69", "56"],
+        ["XL", "136", "71", "57.5"],
+        ["XXL", "142", "73", "59"],
       ],
     },
   },
@@ -54,19 +62,26 @@ const PRODUCTS = {
     price: PRICE,
     description:
       "Wide-leg Black n' Grey sweatpants with a drawstring waist and the VEEXOZ bolt on the left hip. Cut to match the hoodie.",
+    fit: [
+      "Heavyweight 420–460 GSM 3-thread loopback cotton fleece",
+      "Baggy wide-leg straight cut with open hem",
+      "Thick elastic drawstring waistband",
+      "Deep side pockets",
+      "True to size for a relaxed wide-leg stack over sneakers",
+    ],
     images: [
       { src: "products/black-n-grey-pants-front.jpg", alt: "Black n' Grey Sweatpants front view", label: "Front" },
       { src: "products/black-n-grey-pants-back.jpg", alt: "Black n' Grey Sweatpants back view", label: "Back" },
     ],
     chart: {
       title: "Black n' Grey Sweatpants size chart (cm)",
-      headers: ["Size", "Waist", "Hip", "Length"],
+      headers: ["Size", "Waist", "Inseam", "Length"],
       rows: [
-        ["S", "72–80", "108", "102"],
-        ["M", "76–84", "112", "104"],
-        ["L", "80–88", "116", "106"],
-        ["XL", "84–92", "120", "108"],
-        ["XXL", "88–96", "124", "110"],
+        ["S", "66–80", "73", "103"],
+        ["M", "72–86", "74.5", "105"],
+        ["L", "78–92", "76", "107"],
+        ["XL", "84–98", "77.5", "109"],
+        ["XXL", "90–104", "79", "111"],
       ],
     },
   },
@@ -431,6 +446,47 @@ function setCalloutMarkup() {
   `;
 }
 
+function policyLineMarkup() {
+  return `
+    <p class="policy-line">
+      <span>Free shipping across Uzbekistan · 7-day returns</span>
+      <button type="button" class="linkish" data-policy>Details</button>
+    </p>
+  `;
+}
+
+function openPolicy() {
+  setMenu(false);
+  showInfoDialog("#policy-dialog", "#policy-title");
+}
+
+function openFaq() {
+  setMenu(false);
+  showInfoDialog("#faq-dialog", "#faq-title");
+}
+
+function openAbout() {
+  setMenu(false);
+  showInfoDialog("#about-dialog", "#about-title");
+}
+
+function fitMarkup(product) {
+  return `
+    <section class="fit-block">
+      <h2>Material & Fit</h2>
+      <ul>
+        ${product.fit.map((item) => `<li>${item}</li>`).join("")}
+      </ul>
+    </section>
+  `;
+}
+
+function syncChromeHeight() {
+  const top = $(".site-top");
+  if (!top) return;
+  document.documentElement.style.setProperty("--chrome-h", `${top.offsetHeight}px`);
+}
+
 function captureCheckoutDraft() {
   const name = $("#pre-name");
   const email = $("#pre-email");
@@ -559,7 +615,9 @@ function renderProduct(productId) {
         <h1>${product.name}</h1>
         <p class="price">${formatUZS(product.price)}</p>
         ${setCalloutMarkup()}
+        ${policyLineMarkup()}
         <p class="lede">${product.description}</p>
+        ${fitMarkup(product)}
         <div class="section-label">
           <h2>Size</h2>
           <button type="button" class="linkish" data-chart="${productId}">Size chart</button>
@@ -692,6 +750,13 @@ function bindGallery(productId) {
   });
 }
 
+function showInfoDialog(dialogSel, titleSel) {
+  const dialog = $(dialogSel);
+  dialog.showModal();
+  dialog.scrollTop = 0;
+  $(titleSel)?.focus();
+}
+
 function openChart(productId) {
   const chart = PRODUCTS[productId].chart;
   $("#chart-title").textContent = chart.title;
@@ -704,7 +769,7 @@ function openChart(productId) {
     </table>
     <p class="muted">Approximate garment measurements. Sizes run S–XXL.</p>
   `;
-  $("#chart-dialog").showModal();
+  showInfoDialog("#chart-dialog", "#chart-title");
 }
 
 function renderCart() {
@@ -754,6 +819,7 @@ function renderCart() {
         .join("")}
       ${cartSummaryMarkup(pricing)}
       ${promoMarkup()}
+      ${policyLineMarkup()}
       <p class="muted">No payment now. Leave your contact and we will notify you when the drop comes out.</p>
       <form id="preorder-form" class="stack" novalidate>
         <label>Name<input id="pre-name" name="Name" autocomplete="name" required></label>
@@ -981,6 +1047,27 @@ function bindChrome() {
     location.hash = "#cart";
   });
   $("#chart-close").addEventListener("click", () => $("#chart-dialog").close());
+  $("#policy-close").addEventListener("click", () => $("#policy-dialog").close());
+  $("#faq-close").addEventListener("click", () => $("#faq-dialog").close());
+  $("#about-close").addEventListener("click", () => $("#about-dialog").close());
+  document.addEventListener("click", (event) => {
+    if (event.target.closest("[data-policy]")) {
+      event.preventDefault();
+      openPolicy();
+      return;
+    }
+    if (event.target.closest("[data-faq]")) {
+      event.preventDefault();
+      openFaq();
+      return;
+    }
+    if (event.target.closest("[data-about]")) {
+      event.preventDefault();
+      openAbout();
+    }
+  });
+  syncChromeHeight();
+  window.addEventListener("resize", syncChromeHeight);
   $("#success-close").addEventListener("click", () => {
     $("#success-dialog").close();
     location.hash = "#home";

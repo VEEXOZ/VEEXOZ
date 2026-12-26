@@ -23,26 +23,29 @@
   <meta name="apple-mobile-web-app-title" content="VEEXOZ™">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <link rel="stylesheet" href="css/styles.css?v=6">
+  <link rel="stylesheet" href="css/styles.css?v=9">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="site-header">
-    <a class="brand" href="#home">
-      <img class="logo-light" src="brand/logo-mark.svg" alt="">
-      <img class="logo-dark" src="brand/logo-mark-white.svg" alt="">
-      <span>VEEXOZ<sup>™</sup></span>
-    </a>
-    <div class="header-actions">
-      <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to Dark Side">
-        <span class="theme-toggle-icon" aria-hidden="true"></span>
-        <span class="theme-toggle-label">Light</span>
-      </button>
-      <button class="menu-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-panel">
-        <span></span><span></span><span></span>
-      </button>
-    </div>
-  </header>
+  <div class="site-top">
+    <p class="announce">Drop BW Pre-Orders Open · Free Shipping Across Uzbekistan · 15% Off Set</p>
+    <header class="site-header">
+      <a class="brand" href="#home">
+        <img class="logo-light" src="brand/logo-mark.svg" alt="">
+        <img class="logo-dark" src="brand/logo-mark-white.svg" alt="">
+        <span>VEEXOZ<sup>™</sup></span>
+      </a>
+      <div class="header-actions">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to Dark Side">
+          <span class="theme-toggle-icon" aria-hidden="true"></span>
+          <span class="theme-toggle-label">Light</span>
+        </button>
+        <button class="menu-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-panel">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </header>
+  </div>
 
   <nav class="nav-panel" id="nav-panel" hidden>
     <a href="#home">Home</a>
@@ -50,6 +53,9 @@
     <a href="#favorites">Favorites</a>
     <a href="#cart">Cart</a>
     <a href="#contact">Contact</a>
+    <button type="button" data-policy>Shipping & Returns</button>
+    <button type="button" data-faq>FAQ</button>
+    <button type="button" data-about>About</button>
   </nav>
 
   <main id="main">
@@ -84,6 +90,10 @@
         <p class="set-callout-kicker">Set offer</p>
         <p>Buy the Black n' Grey Hoodie and Black n' Grey Sweatpants together for an automatic <strong>15% set discount</strong>.</p>
       </aside>
+      <p class="policy-line">
+        <span>Free shipping across Uzbekistan · 7-day returns</span>
+        <button type="button" class="linkish" data-policy>Details</button>
+      </p>
     </section>
 
     <section class="view" data-view="black-n-grey-hoodie" id="view-black-n-grey-hoodie" hidden></section>
@@ -117,6 +127,11 @@
 
   <footer class="site-footer">
     <p>VEEXOZ</p>
+    <div class="footer-meta">
+      <button type="button" class="footer-policy" data-policy>Shipping & Returns</button>
+      <button type="button" class="footer-policy" data-faq>FAQ</button>
+      <button type="button" class="footer-policy" data-about>About</button>
+    </div>
     <div class="footer-links">
       <a class="social-link" href="https://instagram.com/byveexoz" target="_blank" rel="noopener noreferrer">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.2" cy="6.8" r="0.8" fill="currentColor" stroke="none"></circle></svg>
@@ -146,9 +161,62 @@
   </button>
 
   <dialog id="chart-dialog">
-    <h2 id="chart-title">Size chart</h2>
+    <h2 id="chart-title" tabindex="-1">Size chart</h2>
     <div id="chart-body"></div>
     <button type="button" class="btn wide" id="chart-close">Close</button>
+  </dialog>
+
+  <dialog id="policy-dialog" aria-labelledby="policy-title">
+    <h2 id="policy-title" tabindex="-1">Shipping & Returns</h2>
+    <div class="policy-body">
+      <section class="policy-block">
+        <h3>Shipping</h3>
+        <p>Free shipping anywhere in Uzbekistan.</p>
+      </section>
+      <section class="policy-block">
+        <h3>Returns</h3>
+        <p>Return an item within 7 days of delivery if you don't like it. Once we receive it back and inspect it, if it is unworn, unwashed, and in original condition, we issue a full refund.</p>
+      </section>
+    </div>
+    <button type="button" class="btn wide" id="policy-close">Close</button>
+  </dialog>
+
+  <dialog id="faq-dialog" aria-labelledby="faq-title">
+    <h2 id="faq-title" tabindex="-1">FAQ</h2>
+    <div class="faq-list">
+      <section class="faq-item">
+        <h3>How do pre-orders work?</h3>
+        <p>Reserve your size now with no payment upfront. We'll contact you when Drop BW is ready to ship.</p>
+      </section>
+      <section class="faq-item">
+        <h3>How much is shipping?</h3>
+        <p>Free anywhere in Uzbekistan.</p>
+      </section>
+      <section class="faq-item">
+        <h3>What is the return policy?</h3>
+        <p>Return within 7 days of delivery if you don't like it. Once we receive the item back and verify it's unworn, unwashed, and in original condition, we issue a full refund.</p>
+      </section>
+      <section class="faq-item">
+        <h3>How do I pick my size?</h3>
+        <p>Both pieces are cut for a boxy/baggy streetwear fit—take your usual size, or check the Size chart on each product page for exact garment measurements in cm.</p>
+      </section>
+      <section class="faq-item">
+        <h3>What fabric is used?</h3>
+        <p>Heavyweight 420–460 GSM 3-thread loopback cotton fleece built to hold its structure.</p>
+      </section>
+      <section class="faq-item">
+        <h3>How can I contact VEEXOZ?</h3>
+        <p>Reach out via Instagram or email from the Contact section.</p>
+      </section>
+    </div>
+    <button type="button" class="btn wide" id="faq-close">Close</button>
+  </dialog>
+
+  <dialog id="about-dialog" aria-labelledby="about-title">
+    <h2 id="about-title" tabindex="-1">About VEEXOZ</h2>
+    <p class="about-copy">VEEXOZ is an independent streetwear label built around pieces that don't blend in—heavyweight fabrics, bold cut-and-sew panels, and silhouettes made to stand out.</p>
+    <p class="about-motto">Off Script</p>
+    <button type="button" class="btn wide" id="about-close">Close</button>
   </dialog>
 
   <dialog id="success-dialog" aria-labelledby="success-title">
@@ -165,6 +233,6 @@
     <button type="button" class="btn ghost wide" id="success-close">Continue shopping</button>
   </dialog>
 
-  <script src="js/app.js?v=6"></script>
+  <script src="js/app.js?v=10"></script>
 </body>
 </html>
