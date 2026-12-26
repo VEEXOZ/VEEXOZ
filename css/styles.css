@@ -1117,6 +1117,22 @@ dialog::backdrop {
   background: rgba(8, 8, 8, 0.72);
 }
 
+body:has(dialog[open]) .float-cart {
+  visibility: hidden;
+}
+
+#faq-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+#faq-dialog .faq-list {
+  overflow: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-bottom: 12px;
+}
+
 .size-table {
   width: 100%;
   border-collapse: collapse;
@@ -1156,7 +1172,7 @@ dialog::backdrop {
 }
 
 .faq-item + .faq-item {
-  margin-top: 14px;
+  margin-top: 12px;
 }
 
 .faq-item h3 {
@@ -1167,8 +1183,19 @@ dialog::backdrop {
 
 .faq-item p,
 .about-copy {
-  margin: 0 0 16px;
+  margin: 0;
   color: var(--dialog-fg);
+}
+
+.faq-list {
+  margin: 0 0 12px;
+}
+
+#faq-title:focus,
+#about-title:focus,
+#policy-title:focus,
+#chart-title:focus {
+  outline: none;
 }
 
 .about-motto {

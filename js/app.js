@@ -457,17 +457,17 @@ function policyLineMarkup() {
 
 function openPolicy() {
   setMenu(false);
-  $("#policy-dialog").showModal();
+  showInfoDialog("#policy-dialog", "#policy-title");
 }
 
 function openFaq() {
   setMenu(false);
-  $("#faq-dialog").showModal();
+  showInfoDialog("#faq-dialog", "#faq-title");
 }
 
 function openAbout() {
   setMenu(false);
-  $("#about-dialog").showModal();
+  showInfoDialog("#about-dialog", "#about-title");
 }
 
 function fitMarkup(product) {
@@ -750,6 +750,13 @@ function bindGallery(productId) {
   });
 }
 
+function showInfoDialog(dialogSel, titleSel) {
+  const dialog = $(dialogSel);
+  dialog.showModal();
+  dialog.scrollTop = 0;
+  $(titleSel)?.focus();
+}
+
 function openChart(productId) {
   const chart = PRODUCTS[productId].chart;
   $("#chart-title").textContent = chart.title;
@@ -762,7 +769,7 @@ function openChart(productId) {
     </table>
     <p class="muted">Approximate garment measurements. Sizes run S–XXL.</p>
   `;
-  $("#chart-dialog").showModal();
+  showInfoDialog("#chart-dialog", "#chart-title");
 }
 
 function renderCart() {
