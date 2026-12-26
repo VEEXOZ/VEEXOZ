@@ -31,6 +31,14 @@ const PRODUCTS = {
     price: PRICE,
     description:
       "Oversized Black n' Grey hoodie with a kangaroo pocket, ribbed cuffs and hem, and the VEEXOZ bolt on the chest.",
+    fit: [
+      "Heavyweight 420–460 GSM 3-thread loopback cotton fleece",
+      "Boxy, drop-shoulder silhouette",
+      "Structured double-layered no-drawstring hood",
+      "Heavyweight ribbed cuffs and hem",
+      "Woven VEEXOZ cuff tag",
+      "True to size for an oversized streetwear fit",
+    ],
     images: [
       { src: "products/black-n-grey-hoodie-front.jpg", alt: "Black n' Grey Hoodie front view", label: "Front" },
       { src: "products/black-n-grey-hoodie-back.jpg", alt: "Black n' Grey Hoodie back view", label: "Back" },
@@ -54,6 +62,13 @@ const PRODUCTS = {
     price: PRICE,
     description:
       "Wide-leg Black n' Grey sweatpants with a drawstring waist and the VEEXOZ bolt on the left hip. Cut to match the hoodie.",
+    fit: [
+      "Heavyweight 420–460 GSM 3-thread loopback cotton fleece",
+      "Baggy wide-leg straight cut with open hem",
+      "Thick elastic drawstring waistband",
+      "Deep side pockets",
+      "True to size for a relaxed wide-leg stack over sneakers",
+    ],
     images: [
       { src: "products/black-n-grey-pants-front.jpg", alt: "Black n' Grey Sweatpants front view", label: "Front" },
       { src: "products/black-n-grey-pants-back.jpg", alt: "Black n' Grey Sweatpants back view", label: "Back" },
@@ -445,6 +460,33 @@ function openPolicy() {
   $("#policy-dialog").showModal();
 }
 
+function openFaq() {
+  setMenu(false);
+  $("#faq-dialog").showModal();
+}
+
+function openAbout() {
+  setMenu(false);
+  $("#about-dialog").showModal();
+}
+
+function fitMarkup(product) {
+  return `
+    <section class="fit-block">
+      <h2>Material & Fit</h2>
+      <ul>
+        ${product.fit.map((item) => `<li>${item}</li>`).join("")}
+      </ul>
+    </section>
+  `;
+}
+
+function syncChromeHeight() {
+  const top = $(".site-top");
+  if (!top) return;
+  document.documentElement.style.setProperty("--chrome-h", `${top.offsetHeight}px`);
+}
+
 function captureCheckoutDraft() {
   const name = $("#pre-name");
   const email = $("#pre-email");
@@ -575,6 +617,7 @@ function renderProduct(productId) {
         ${setCalloutMarkup()}
         ${policyLineMarkup()}
         <p class="lede">${product.description}</p>
+        ${fitMarkup(product)}
         <div class="section-label">
           <h2>Size</h2>
           <button type="button" class="linkish" data-chart="${productId}">Size chart</button>
@@ -998,12 +1041,26 @@ function bindChrome() {
   });
   $("#chart-close").addEventListener("click", () => $("#chart-dialog").close());
   $("#policy-close").addEventListener("click", () => $("#policy-dialog").close());
+  $("#faq-close").addEventListener("click", () => $("#faq-dialog").close());
+  $("#about-close").addEventListener("click", () => $("#about-dialog").close());
   document.addEventListener("click", (event) => {
-    const trigger = event.target.closest("[data-policy]");
-    if (!trigger) return;
-    event.preventDefault();
-    openPolicy();
+    if (event.target.closest("[data-policy]")) {
+      event.preventDefault();
+      openPolicy();
+      return;
+    }
+    if (event.target.closest("[data-faq]")) {
+      event.preventDefault();
+      openFaq();
+      return;
+    }
+    if (event.target.closest("[data-about]")) {
+      event.preventDefault();
+      openAbout();
+    }
   });
+  syncChromeHeight();
+  window.addEventListener("resize", syncChromeHeight);
   $("#success-close").addEventListener("click", () => {
     $("#success-dialog").close();
     location.hash = "#home";
