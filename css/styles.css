@@ -450,6 +450,8 @@ main {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  padding: 12px 14px 16px;
+  box-sizing: border-box;
 }
 
 .card-body {
@@ -583,9 +585,9 @@ main {
 .gallery {
   position: relative;
   background: var(--media-bg);
-  border-radius: var(--radius);
+  border-radius: 16px;
   overflow: hidden;
-  border: 1px solid var(--line);
+  border: 0;
   touch-action: pan-y;
   user-select: none;
 }
@@ -605,6 +607,8 @@ main {
   aspect-ratio: 1 / 1.04;
   object-fit: contain;
   background: var(--media-bg);
+  padding: 16px 18px 22px;
+  box-sizing: border-box;
 }
 
 .gallery-nav {
@@ -1436,8 +1440,10 @@ body:has(dialog[open]) .float-cart {
 }
 
 @media (max-width: 799px) {
-  .gallery-track img {
+  .gallery-track img,
+  .gallery-back-reveal {
     aspect-ratio: 1 / 0.78;
+    padding: 12px 14px 20px;
   }
 
   .product-info {
@@ -1561,7 +1567,6 @@ body:has(dialog[open]) .float-cart {
 
 .studio-kicker,
 .lineup-index,
-.reveal-hint,
 .member-card-brand,
 .member-card-tiers,
 .member-card-meta,
@@ -1614,12 +1619,28 @@ body:has(dialog[open]) .float-cart {
 }
 
 .lineup-card {
-  transition: transform 0.22s ease, box-shadow 0.22s ease;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+  transition: transform 0.22s ease;
 }
 
 .lineup-card:hover,
 .lineup-card:focus-visible {
   transform: translateY(-3px);
+}
+
+.lineup-card .card-media {
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.lineup-card .card-body {
+  background: transparent;
+  padding-left: 2px;
+  padding-right: 2px;
 }
 
 .lineup-index {
@@ -1664,6 +1685,11 @@ body:has(dialog[open]) .float-cart {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  box-sizing: border-box;
+}
+
+.gallery-back-reveal {
+  padding: 16px 18px 22px;
 }
 
 .reveal-front {
@@ -1692,21 +1718,48 @@ body:has(dialog[open]) .float-cart {
 
 .reveal-hint {
   position: absolute;
-  left: 8px;
-  top: 8px;
+  right: 10px;
+  bottom: 10px;
+  left: auto;
+  top: auto;
   z-index: 2;
-  padding: 4px 7px;
-  border-radius: 999px;
-  background: rgba(8, 8, 8, 0.72);
-  color: #f5f5f7;
-  font-size: 0.58rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: rgba(8, 8, 8, 0.42);
+  opacity: 0.78;
   pointer-events: none;
 }
 
+.reveal-hint svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.reveal-media.is-back .reveal-hint,
+.reveal-hint.is-active {
+  color: #080808;
+  opacity: 1;
+}
+
+.reveal-media.is-back .reveal-hint svg,
+.reveal-hint.is-active svg {
+  fill: var(--accent);
+  stroke: #080808;
+}
+
 .gallery .reveal-hint {
-  top: 8px;
+  right: 12px;
+  bottom: 12px;
 }
 
 .fabric-spec {
@@ -2073,12 +2126,6 @@ body:has(dialog[open]) .float-cart {
 
 .gallery-back-reveal {
   z-index: 1;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .reveal-hint[data-desktop-hint]::after {
-    content: none;
-  }
 }
 
 @media (min-width: 800px) {

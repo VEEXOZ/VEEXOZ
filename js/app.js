@@ -589,9 +589,19 @@ function backImage(product) {
   return product.images.find((image) => image.label === "Back") || product.images[1] || product.images[0];
 }
 
+const REVEAL_HINT_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 11.2V7.1a1.45 1.45 0 0 1 2.9 0v3.4"/><path d="M11.1 10.4V5.8a1.45 1.45 0 0 1 2.9 0v5.1"/><path d="M14 11.2V8.1a1.45 1.45 0 1 1 2.9 0v5.6c0 3.15-2.15 5.4-5.35 5.4h-1.2c-2.05 0-3.45-.75-4.45-2.15L4.4 14.7a1.35 1.35 0 0 1 2.15-1.62L8.2 15.1"/></svg>`;
+
 function revealHintLabel(active) {
-  if (active) return "BACK VIEW";
-  return FINE_POINTER.matches ? "HOVER FOR BACK" : "HOLD FOR BACK";
+  if (active) return "Showing back view";
+  return FINE_POINTER.matches ? "Hover to view back" : "Hold to view back";
+}
+
+function syncRevealHint(hint, active) {
+  if (!hint) return;
+  hint.setAttribute("role", "img");
+  hint.setAttribute("aria-label", revealHintLabel(active));
+  hint.classList.toggle("is-active", Boolean(active));
+  if (!hint.querySelector("svg")) hint.innerHTML = REVEAL_HINT_ICON;
 }
 
 function galleryMarkup(product) {
@@ -612,7 +622,7 @@ function galleryMarkup(product) {
     <div class="gallery reveal-media" data-gallery="${product.id}" data-reveal data-reveal-mode="gallery" draggable="false">
       <div class="gallery-track">${slides}</div>
       <img class="gallery-back-reveal" src="${back.src}" alt="${back.alt}" draggable="false">
-      <span class="reveal-hint" data-reveal-hint>${revealHintLabel(false)}</span>
+      <span class="reveal-hint" data-reveal-hint role="img" aria-label="${revealHintLabel(false)}">${REVEAL_HINT_ICON}</span>
       <button type="button" class="gallery-nav prev" data-dir="-1" aria-label="Previous photo">‹</button>
       <button type="button" class="gallery-nav next" data-dir="1" aria-label="Next photo">›</button>
       <div class="dots">${dots}</div>
@@ -740,7 +750,7 @@ function setSlide(productId, index, animate = true) {
     if (hint) hint.hidden = true;
   } else if (hint) {
     hint.hidden = false;
-    hint.textContent = revealHintLabel(gallery.classList.contains("is-back"));
+    syncRevealHint(hint, gallery.classList.contains("is-back"));
   }
 }
 
@@ -1061,7 +1071,7 @@ function setReveal(el, on) {
   }
   el.classList.toggle("is-back", on);
   const hint = $("[data-reveal-hint]", el);
-  if (hint && !hint.hidden) hint.textContent = revealHintLabel(on);
+  if (hint && !hint.hidden) syncRevealHint(hint, on);
   const back = $(".reveal-back, .gallery-back-reveal", el);
   if (back) back.setAttribute("aria-hidden", String(!on));
 }
@@ -1071,7 +1081,7 @@ function bindReveal(el) {
   el.dataset.revealBound = "1";
   el.setAttribute("draggable", "false");
   const hint = $("[data-reveal-hint]", el);
-  if (hint) hint.textContent = revealHintLabel(false);
+  if (hint) syncRevealHint(hint, false);
   const href = el.dataset.productHref || "";
 
   let holdTimer = 0;
