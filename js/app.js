@@ -10,7 +10,13 @@ const STORAGE = {
   cart: "veexoz.cart",
   favorites: "veexoz.favorites",
   history: "veexoz.history",
+  member: "veexoz.member",
+  memberSeq: "veexoz.memberSeq",
+  memberPrompt: "veexoz.memberPrompt",
 };
+
+const FINE_POINTER = window.matchMedia("(hover: hover) and (pointer: fine)");
+const REDUCE_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 // No active promo codes yet. Add future codes with this shape:
 //   SAVE10: { type: "percent", value: 10 }
@@ -30,7 +36,7 @@ const PRODUCTS = {
     name: "Black n' Grey Hoodie",
     price: PRICE,
     description:
-      "Oversized Black n' Grey hoodie with a kangaroo pocket, ribbed cuffs and hem, and the VEEXOZ bolt on the chest.",
+      "Oversized Black n' Grey hoodie with a kangaroo pocket, ribbed cuffs and hem, the VEEXOZ bolt on the chest, and Off Script across the back.",
     fit: [
       "Heavyweight 420–460 GSM 3-thread loopback cotton fleece",
       "Boxy, drop-shoulder silhouette",
@@ -61,12 +67,12 @@ const PRODUCTS = {
     name: "Black n' Grey Sweatpants",
     price: PRICE,
     description:
-      "Wide-leg Black n' Grey sweatpants with a drawstring waist and the VEEXOZ bolt on the left hip. Cut to match the hoodie.",
+      "Wide-leg Black n' Grey sweatpants with a drawstring waist, two back welt pockets, and the VEEXOZ bolt on the left hip. Cut to match the hoodie.",
     fit: [
       "Heavyweight 420–460 GSM 3-thread loopback cotton fleece",
       "Baggy wide-leg straight cut with open hem",
       "Thick elastic drawstring waistband",
-      "Deep side pockets",
+      "Deep side pockets and two back welt pockets",
       "True to size for a relaxed wide-leg stack over sneakers",
     ],
     images: [
@@ -578,6 +584,15 @@ function promoMarkup() {
   `;
 }
 
+function backImage(product) {
+  return product.images.find((image) => image.label === "Back") || product.images[1] || product.images[0];
+}
+
+function revealHintLabel(active) {
+  if (active) return "BACK VIEW";
+  return FINE_POINTER.matches ? "HOVER FOR BACK" : "HOLD FOR BACK";
+}
+
 function galleryMarkup(product) {
   const slides = product.images
     .map(
@@ -591,9 +606,12 @@ function galleryMarkup(product) {
         `<button type="button" data-dot="${i}" aria-label="${image.label}" aria-current="${i === 0}"></button>`
     )
     .join("");
+  const back = backImage(product);
   return `
-    <div class="gallery" data-gallery="${product.id}">
+    <div class="gallery reveal-media" data-gallery="${product.id}" data-reveal data-reveal-mode="gallery">
       <div class="gallery-track">${slides}</div>
+      <img class="gallery-back-reveal" src="${back.src}" alt="${back.alt}" draggable="false">
+      <span class="reveal-hint" data-reveal-hint>${revealHintLabel(false)}</span>
       <button type="button" class="gallery-nav prev" data-dir="-1" aria-label="Previous photo">‹</button>
       <button type="button" class="gallery-nav next" data-dir="1" aria-label="Next photo">›</button>
       <div class="dots">${dots}</div>
@@ -611,6 +629,7 @@ function renderProduct(productId) {
     <div class="product-layout">
       ${galleryMarkup(product)}
       <div class="product-info">
+        <p class="studio-kicker product-index">${product.id === HOODIE_ID ? "P1 / 01.1 Black n' Grey Hoodie" : "P1 / 01.2 Black n' Grey Sweatpants"}</p>
         <p class="kicker">VXZ</p>
         <h1>${product.name}</h1>
         <p class="price">${formatUZS(product.price)}</p>
@@ -645,6 +664,7 @@ function renderProduct(productId) {
   `;
   bindProduct(productId);
   setSlide(productId, ui.slide, false);
+  bindReveal($(`[data-gallery="${productId}"]`));
 }
 
 function bindProduct(productId) {
@@ -713,6 +733,14 @@ function setSlide(productId, index, animate = true) {
   $$("[data-dot]", gallery).forEach((dot, i) => {
     dot.setAttribute("aria-current", String(i === ui.slide));
   });
+  const hint = $("[data-reveal-hint]", gallery);
+  if (ui.slide !== 0) {
+    gallery.classList.remove("is-back");
+    if (hint) hint.hidden = true;
+  } else if (hint) {
+    hint.hidden = false;
+    hint.textContent = revealHintLabel(gallery.classList.contains("is-back"));
+  }
 }
 
 function bindGallery(productId) {
@@ -1024,6 +1052,234 @@ function syncThemeToggle() {
   if (label) label.textContent = dark ? "Dark" : "Light";
 }
 
+function setReveal(el, on) {
+  if (!el) return;
+  if (el.dataset.revealMode === "gallery") {
+    const productId = el.dataset.gallery;
+    if (on && state.productUi[productId]?.slide !== 0) on = false;
+  }
+  el.classList.toggle("is-back", on);
+  const hint = $("[data-reveal-hint]", el);
+  if (hint && !hint.hidden) hint.textContent = revealHintLabel(on);
+  const back = $(".reveal-back, .gallery-back-reveal", el);
+  if (back) back.setAttribute("aria-hidden", String(!on));
+}
+
+function bindReveal(el) {
+  if (!el || el.dataset.revealBound === "1") return;
+  el.dataset.revealBound = "1";
+  const hint = $("[data-reveal-hint]", el);
+  if (hint) hint.textContent = revealHintLabel(false);
+
+  let holdTimer = 0;
+  let startX = 0;
+  let startY = 0;
+  let holding = false;
+  let revealed = false;
+  let suppressClick = false;
+
+  const canReveal = () => {
+    if (el.dataset.revealMode === "gallery") {
+      return state.productUi[el.dataset.gallery]?.slide === 0;
+    }
+    return true;
+  };
+
+  const clearHold = () => {
+    holding = false;
+    clearTimeout(holdTimer);
+  };
+
+  const startHold = (x, y) => {
+    if (!canReveal()) return;
+    startX = x;
+    startY = y;
+    holding = true;
+    revealed = false;
+    clearTimeout(holdTimer);
+    holdTimer = window.setTimeout(() => {
+      if (!holding) return;
+      revealed = true;
+      suppressClick = true;
+      setReveal(el, true);
+    }, 150);
+  };
+
+  const endHold = () => {
+    const wasRevealed = revealed;
+    clearHold();
+    if (wasRevealed) {
+      setReveal(el, false);
+      revealed = false;
+      window.setTimeout(() => {
+        suppressClick = false;
+      }, 380);
+    }
+  };
+
+  el.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "mouse" && FINE_POINTER.matches) return;
+    startHold(event.clientX, event.clientY);
+  });
+  el.addEventListener("pointermove", (event) => {
+    if (!holding) return;
+    if (Math.hypot(event.clientX - startX, event.clientY - startY) > 12) {
+      clearHold();
+      if (revealed) setReveal(el, false);
+      revealed = false;
+    }
+  });
+  el.addEventListener("pointerup", endHold);
+  el.addEventListener("pointercancel", endHold);
+  el.addEventListener("contextmenu", (event) => event.preventDefault());
+  el.addEventListener("dragstart", (event) => event.preventDefault());
+
+  if (FINE_POINTER.matches) {
+    el.addEventListener("mouseenter", () => {
+      if (canReveal()) setReveal(el, true);
+    });
+    el.addEventListener("mouseleave", () => setReveal(el, false));
+  }
+
+  const link = el.closest("a");
+  if (link) {
+    link.addEventListener("click", (event) => {
+      if (!suppressClick) return;
+      event.preventDefault();
+      event.stopPropagation();
+    });
+  }
+}
+
+function bindAllReveals(root = document) {
+  $$("[data-reveal]", root).forEach((el) => bindReveal(el));
+}
+
+function formatMemberId(id) {
+  return `No. ${String(id).padStart(4, "0")}`;
+}
+
+function currentMember() {
+  const member = load(STORAGE.member, null);
+  return member && member.id ? member : null;
+}
+
+function syncMemberUi() {
+  const member = currentMember();
+  $$("[data-member-id]").forEach((el) => {
+    el.textContent = member ? formatMemberId(member.id) : "No. 0001";
+  });
+  const form = $("#member-form");
+  const success = $("#member-success");
+  if (!form || !success) return;
+  form.hidden = Boolean(member);
+  success.hidden = !member;
+}
+
+function markMemberPromptSeen() {
+  save(STORAGE.memberPrompt, "seen");
+}
+
+function openMemberCard() {
+  setMenu(false);
+  syncMemberUi();
+  const dialog = $("#member-dialog");
+  if (!dialog) return;
+  dialog.showModal();
+  dialog.scrollTop = 0;
+  $("#member-title")?.focus();
+}
+
+function closeMemberCard() {
+  markMemberPromptSeen();
+  $("#member-dialog")?.close();
+}
+
+function claimMember(event) {
+  event.preventDefault();
+  const contact = $("#member-contact").value.trim();
+  const optin = $("#member-optin").checked;
+  const msg = $("#member-msg");
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact);
+  const telegramOk = /^@[A-Za-z0-9_]{5,32}$/.test(contact);
+  if (!emailOk && !telegramOk) {
+    msg.className = "err";
+    msg.textContent = "Enter a valid email or Telegram @handle.";
+    return;
+  }
+  if (!optin) {
+    msg.className = "err";
+    msg.textContent = "Please agree to receive drop updates.";
+    return;
+  }
+  const nextId = (Number(load(STORAGE.memberSeq, 0)) || 0) + 1;
+  save(STORAGE.memberSeq, nextId);
+  save(STORAGE.member, {
+    id: nextId,
+    contact,
+    claimedAt: new Date().toISOString(),
+  });
+  markMemberPromptSeen();
+  msg.textContent = "";
+  syncMemberUi();
+}
+
+function bindMemberTilt(card) {
+  if (!card || REDUCE_MOTION.matches) return;
+  const rest = "rotateX(4deg) rotateY(-6deg)";
+  card.addEventListener("pointermove", (event) => {
+    const rect = card.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - 0.5;
+    const y = (event.clientY - rect.top) / rect.height - 0.5;
+    card.style.transform = `rotateX(${(-y * 16).toFixed(2)}deg) rotateY(${(x * 18).toFixed(2)}deg)`;
+  });
+  card.addEventListener("pointerleave", () => {
+    card.style.transform = rest;
+  });
+}
+
+function bindScrollReveal() {
+  const nodes = $$(".reveal-on-scroll");
+  if (!nodes.length) return;
+  if (!("IntersectionObserver" in window) || REDUCE_MOTION.matches) {
+    nodes.forEach((node) => node.classList.add("is-in"));
+    return;
+  }
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-in");
+        observer.unobserve(entry.target);
+      });
+    },
+    { threshold: 0.16, rootMargin: "0px 0px -8% 0px" }
+  );
+  nodes.forEach((node) => observer.observe(node));
+}
+
+function maybeAutoOpenMember() {
+  if (currentMember()) return;
+  if (load(STORAGE.memberPrompt, "") === "seen") return;
+  window.setTimeout(() => {
+    if (currentMember() || document.querySelector("dialog[open]")) return;
+    markMemberPromptSeen();
+    openMemberCard();
+  }, 2400);
+}
+
+function bindStudio() {
+  bindAllReveals();
+  bindScrollReveal();
+  syncMemberUi();
+  $$("[data-member-card]").forEach((card) => bindMemberTilt(card));
+  $("#member-form")?.addEventListener("submit", claimMember);
+  $("#member-close")?.addEventListener("click", closeMemberCard);
+  $("#member-dismiss")?.addEventListener("click", closeMemberCard);
+  $("#member-dialog")?.addEventListener("close", markMemberPromptSeen);
+  maybeAutoOpenMember();
+}
+
 function bindChrome() {
   syncThemeToggle();
   $("#theme-toggle")?.addEventListener("click", () => {
@@ -1064,6 +1320,11 @@ function bindChrome() {
     if (event.target.closest("[data-about]")) {
       event.preventDefault();
       openAbout();
+      return;
+    }
+    if (event.target.closest("[data-claim-card]")) {
+      event.preventDefault();
+      openMemberCard();
     }
   });
   syncChromeHeight();
@@ -1111,7 +1372,9 @@ window.VEEXOZ = {
   ENDPOINT,
   getState: () => state,
   getTheme: currentTheme,
+  currentMember,
 };
 
 bindChrome();
+bindStudio();
 route();

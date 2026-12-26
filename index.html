@@ -16,14 +16,14 @@
   <meta name="twitter:title" content="VEEXOZ™ | VXZ">
   <meta name="twitter:description" content="Pre-order the VEEXOZ Black n' Grey Hoodie and Black n' Grey Sweatpants. Off Script.">
   <meta name="twitter:image" content="https://veexoz.com/favicon.png?v=5">
-  <script src="js/theme.js?v=5"></script>
+  <script src="js/theme.js?v=12"></script>
   <link rel="icon" type="image/png" sizes="512x512" href="favicon.png?v=5">
   <link rel="apple-touch-icon" href="favicon.png?v=5">
   <link rel="manifest" href="manifest.webmanifest?v=5">
   <meta name="apple-mobile-web-app-title" content="VEEXOZ™">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <link rel="stylesheet" href="css/styles.css?v=9">
+  <link rel="stylesheet" href="css/styles.css?v=12">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -36,6 +36,7 @@
         <span>VEEXOZ<sup>™</sup></span>
       </a>
       <div class="header-actions">
+        <button class="claim-btn" type="button" data-claim-card>Card</button>
         <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to Dark Side">
           <span class="theme-toggle-icon" aria-hidden="true"></span>
           <span class="theme-toggle-label">Light</span>
@@ -45,6 +46,12 @@
         </button>
       </div>
     </header>
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>VEEXOZ™ · P1 PROTOTYPE · 420–460 GSM 3-THREAD LOOPBACK · OFF SCRIPT · FREE SHIPPING ACROSS UZBEKISTAN · </span>
+        <span>VEEXOZ™ · P1 PROTOTYPE · 420–460 GSM 3-THREAD LOOPBACK · OFF SCRIPT · FREE SHIPPING ACROSS UZBEKISTAN · </span>
+      </div>
+    </div>
   </div>
 
   <nav class="nav-panel" id="nav-panel" hidden>
@@ -53,6 +60,7 @@
     <a href="#favorites">Favorites</a>
     <a href="#cart">Cart</a>
     <a href="#contact">Contact</a>
+    <button type="button" data-claim-card>Claim your card</button>
     <button type="button" data-policy>Shipping & Returns</button>
     <button type="button" data-faq>FAQ</button>
     <button type="button" data-about>About</button>
@@ -60,32 +68,143 @@
 
   <main id="main">
     <section data-view="home" id="view-home">
-      <div class="hero">
+      <div class="hero studio-hero">
+        <p class="studio-kicker">P1 · OFF SCRIPT · DROP BW</p>
         <p class="kicker">VXZ</p>
         <h1>VEEXOZ</h1>
         <p>Black n' Grey Hoodie and Black n' Grey Sweatpants. Pre-order the drop and we will notify you when it comes out.</p>
+        <div class="hero-cta">
+          <a class="btn" href="#black-n-grey-hoodie">Shop P1</a>
+          <button type="button" class="btn ghost" data-claim-card>Claim your card</button>
+        </div>
         <div class="rule"></div>
       </div>
-      <div class="grid">
-        <a class="card" href="#black-n-grey-hoodie">
-          <div class="card-media">
-            <img src="products/black-n-grey-hoodie-front.jpg" alt="Black n' Grey Hoodie">
-          </div>
-          <div class="card-body">
-            <h2>Black n' Grey Hoodie</h2>
-            <p class="price">449 000 UZS</p>
-          </div>
-        </a>
-        <a class="card" href="#black-n-grey-pants">
-          <div class="card-media">
-            <img src="products/black-n-grey-pants-front.jpg" alt="Black n' Grey Sweatpants">
-          </div>
-          <div class="card-body">
-            <h2>Black n' Grey Sweatpants</h2>
-            <p class="price">449 000 UZS</p>
-          </div>
-        </a>
+
+      <div class="studio-block reveal-on-scroll">
+        <div class="studio-head">
+          <p class="studio-kicker">P1 / Line-up</p>
+          <h2>Numbered pieces</h2>
+        </div>
+        <div class="grid lineup-grid">
+          <a class="card lineup-card lineup-card-set" href="#black-n-grey-hoodie">
+            <div class="card-media reveal-media" data-reveal data-set-reveal>
+              <img class="reveal-front" src="products/black-n-grey-hoodie-front.jpg" alt="Black n' Grey full set front view" draggable="false">
+              <img class="reveal-back" src="products/black-n-grey-hoodie-back.jpg" alt="" aria-hidden="true" draggable="false">
+              <span class="reveal-hint" data-reveal-hint>HOLD FOR BACK</span>
+            </div>
+            <div class="card-body">
+              <p class="lineup-index">P1 / 01.0 Full Set</p>
+              <h2>Black n' Grey Set</h2>
+              <p class="price">763 300 UZS</p>
+            </div>
+          </a>
+          <a class="card lineup-card" href="#black-n-grey-hoodie">
+            <div class="card-media reveal-media" data-reveal>
+              <img class="reveal-front" src="products/black-n-grey-hoodie-front.jpg" alt="Black n' Grey Hoodie" draggable="false">
+              <img class="reveal-back" src="products/black-n-grey-hoodie-back.jpg" alt="" aria-hidden="true" draggable="false">
+              <span class="reveal-hint" data-reveal-hint>HOLD FOR BACK</span>
+            </div>
+            <div class="card-body">
+              <p class="lineup-index">P1 / 01.1 Black n' Grey Hoodie</p>
+              <h2>Black n' Grey Hoodie</h2>
+              <p class="price">449 000 UZS</p>
+            </div>
+          </a>
+          <a class="card lineup-card" href="#black-n-grey-pants">
+            <div class="card-media reveal-media" data-reveal>
+              <img class="reveal-front" src="products/black-n-grey-pants-front.jpg" alt="Black n' Grey Sweatpants" draggable="false">
+              <img class="reveal-back" src="products/black-n-grey-pants-back.jpg" alt="" aria-hidden="true" draggable="false">
+              <span class="reveal-hint" data-reveal-hint>HOLD FOR BACK</span>
+            </div>
+            <div class="card-body">
+              <p class="lineup-index">P1 / 01.2 Black n' Grey Sweatpants</p>
+              <h2>Black n' Grey Sweatpants</h2>
+              <p class="price">449 000 UZS</p>
+            </div>
+          </a>
+        </div>
       </div>
+
+      <aside class="fabric-spec reveal-on-scroll">
+        <p class="studio-kicker">Material</p>
+        <p class="fabric-spec-value">420–460 g/m² · 3-Thread Loopback French Terry</p>
+        <p>Heavyweight loopback fleece built to hold a boxy streetwear structure.</p>
+      </aside>
+
+      <section class="colorway-block reveal-on-scroll">
+        <div class="studio-head">
+          <p class="studio-kicker">P1 / Colourways</p>
+          <h2>Current status</h2>
+        </div>
+        <div class="chip-row">
+          <span class="status-chip is-open">Black n' Grey · Open</span>
+          <span class="status-chip is-coming">Next Colorways · Coming</span>
+        </div>
+      </section>
+
+      <section class="registry-block reveal-on-scroll">
+        <div class="studio-head">
+          <p class="studio-kicker">Piece Registry</p>
+          <h2>Every piece is numbered</h2>
+        </div>
+        <p class="registry-lede">Each VEEXOZ piece is registered with fabric, origin, and care so the garment stays an object you can keep, not a throwaway drop.</p>
+        <div class="registry-grid">
+          <article class="registry-card">
+            <p class="studio-kicker">Registry · 01</p>
+            <h3>Black n' Grey Hoodie</h3>
+            <dl>
+              <div><dt>Fabric</dt><dd>420–460 GSM 3-thread loopback</dd></div>
+              <div><dt>Origin</dt><dd>Uzbekistan</dd></div>
+              <div><dt>Care</dt><dd>Cold wash, inside out, hang dry</dd></div>
+            </dl>
+          </article>
+          <article class="registry-card">
+            <p class="studio-kicker">Registry · 02</p>
+            <h3>Black n' Grey Sweatpants</h3>
+            <dl>
+              <div><dt>Fabric</dt><dd>420–460 GSM 3-thread loopback</dd></div>
+              <div><dt>Origin</dt><dd>Uzbekistan</dd></div>
+              <div><dt>Care</dt><dd>Cold wash, inside out, hang dry</dd></div>
+            </dl>
+          </article>
+        </div>
+      </section>
+
+      <section class="membership-block reveal-on-scroll" id="membership">
+        <div class="studio-head">
+          <p class="studio-kicker">VEEXOZ · MEMBERS</p>
+          <h2>Claim your card.</h2>
+        </div>
+        <p class="membership-lede">Join free. You get a member card and 50 000 UZS welcome credit on your first piece.</p>
+        <div class="membership-layout">
+          <div class="member-stage">
+            <div class="member-card" data-member-card>
+              <div class="member-card-sheen" aria-hidden="true"></div>
+              <div class="member-card-top">
+                <img class="logo-light" src="brand/logo-mark.svg" alt="">
+                <img class="logo-dark" src="brand/logo-mark-white.svg" alt="">
+                <span>P1 · OFF SCRIPT</span>
+              </div>
+              <p class="member-card-brand">VEEXOZ · MEMBERS</p>
+              <p class="member-card-title">MEMBER</p>
+              <div class="member-card-meta">
+                <span data-member-id>No. 0001</span>
+                <span>VXZ</span>
+              </div>
+              <p class="member-card-tiers">01 MEMBER · 02 CORE · 03 PRIME</p>
+            </div>
+          </div>
+          <div class="membership-copy">
+            <ol class="perk-list">
+              <li><span>01</span> 50 000 UZS welcome credit on your first piece</li>
+              <li><span>02</span> Early access to every drop</li>
+              <li><span>03</span> Your first piece opens Core</li>
+            </ol>
+            <button type="button" class="btn wide" data-claim-card>Claim my card</button>
+          </div>
+        </div>
+      </section>
+
       <aside class="set-callout">
         <p class="set-callout-kicker">Set offer</p>
         <p>Buy the Black n' Grey Hoodie and Black n' Grey Sweatpants together for an automatic <strong>15% set discount</strong>.</p>
@@ -128,6 +247,7 @@
   <footer class="site-footer">
     <p>VEEXOZ</p>
     <div class="footer-meta">
+      <button type="button" class="footer-policy" data-claim-card>Claim your card</button>
       <button type="button" class="footer-policy" data-policy>Shipping & Returns</button>
       <button type="button" class="footer-policy" data-faq>FAQ</button>
       <button type="button" class="footer-policy" data-about>About</button>
@@ -219,6 +339,50 @@
     <button type="button" class="btn wide" id="about-close">Close</button>
   </dialog>
 
+  <dialog id="member-dialog" class="member-dialog" aria-labelledby="member-title">
+    <button type="button" class="member-close" id="member-close" aria-label="Close">×</button>
+    <div class="member-stage member-stage-modal">
+      <div class="member-card" data-member-card>
+        <div class="member-card-sheen" aria-hidden="true"></div>
+        <div class="member-card-top">
+          <img class="logo-light" src="brand/logo-mark.svg" alt="">
+          <img class="logo-dark" src="brand/logo-mark-white.svg" alt="">
+          <span>P1 · OFF SCRIPT</span>
+        </div>
+        <p class="member-card-brand">VEEXOZ · MEMBERS</p>
+        <p class="member-card-title">MEMBER</p>
+        <div class="member-card-meta">
+          <span data-member-id>No. 0001</span>
+          <span>VXZ</span>
+        </div>
+        <p class="member-card-tiers">01 MEMBER · 02 CORE · 03 PRIME</p>
+      </div>
+    </div>
+    <p class="studio-kicker">VEEXOZ · MEMBERS</p>
+    <h2 id="member-title" tabindex="-1">Claim your card.</h2>
+    <p class="member-lede">Join free. You get a member card and 50 000 UZS welcome credit on your first piece.</p>
+    <ol class="perk-list">
+      <li><span>01</span> 50 000 UZS welcome credit on your first piece</li>
+      <li><span>02</span> Early access to every drop</li>
+      <li><span>03</span> Your first piece opens Core</li>
+    </ol>
+    <form id="member-form" class="member-form" novalidate>
+      <label class="sr-only" for="member-contact">Email or Telegram @handle</label>
+      <input id="member-contact" name="contact" autocomplete="email" placeholder="Email address or Telegram @handle">
+      <label class="member-optin">
+        <input id="member-optin" type="checkbox">
+        <span>I agree to receive drop updates from VEEXOZ. Unsubscribe anytime.</span>
+      </label>
+      <p id="member-msg" class="err" role="alert"></p>
+      <button type="submit" class="btn wide" id="member-submit">CLAIM MY CARD</button>
+    </form>
+    <div id="member-success" class="member-success" hidden>
+      <p class="status">Your VEEXOZ Member Card is claimed.</p>
+      <p class="muted" id="member-success-copy">You can reopen this card anytime from Card in the header.</p>
+    </div>
+    <button type="button" class="btn ghost wide member-dismiss" id="member-dismiss">Close</button>
+  </dialog>
+
   <dialog id="success-dialog" aria-labelledby="success-title">
     <div class="success-mark" aria-hidden="true">
       <svg viewBox="0 0 24 24">
@@ -233,6 +397,6 @@
     <button type="button" class="btn ghost wide" id="success-close">Continue shopping</button>
   </dialog>
 
-  <script src="js/app.js?v=10"></script>
+  <script src="js/app.js?v=12"></script>
 </body>
 </html>
