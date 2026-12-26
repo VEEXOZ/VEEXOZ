@@ -431,6 +431,20 @@ function setCalloutMarkup() {
   `;
 }
 
+function policyLineMarkup() {
+  return `
+    <p class="policy-line">
+      Free shipping across Uzbekistan · 7-day returns
+      <button type="button" class="linkish" data-policy>Details</button>
+    </p>
+  `;
+}
+
+function openPolicy() {
+  setMenu(false);
+  $("#policy-dialog").showModal();
+}
+
 function captureCheckoutDraft() {
   const name = $("#pre-name");
   const email = $("#pre-email");
@@ -559,6 +573,7 @@ function renderProduct(productId) {
         <h1>${product.name}</h1>
         <p class="price">${formatUZS(product.price)}</p>
         ${setCalloutMarkup()}
+        ${policyLineMarkup()}
         <p class="lede">${product.description}</p>
         <div class="section-label">
           <h2>Size</h2>
@@ -754,6 +769,7 @@ function renderCart() {
         .join("")}
       ${cartSummaryMarkup(pricing)}
       ${promoMarkup()}
+      ${policyLineMarkup()}
       <p class="muted">No payment now. Leave your contact and we will notify you when the drop comes out.</p>
       <form id="preorder-form" class="stack" novalidate>
         <label>Name<input id="pre-name" name="Name" autocomplete="name" required></label>
@@ -981,6 +997,13 @@ function bindChrome() {
     location.hash = "#cart";
   });
   $("#chart-close").addEventListener("click", () => $("#chart-dialog").close());
+  $("#policy-close").addEventListener("click", () => $("#policy-dialog").close());
+  document.addEventListener("click", (event) => {
+    const trigger = event.target.closest("[data-policy]");
+    if (!trigger) return;
+    event.preventDefault();
+    openPolicy();
+  });
   $("#success-close").addEventListener("click", () => {
     $("#success-dialog").close();
     location.hash = "#home";

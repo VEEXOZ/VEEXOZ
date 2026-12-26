@@ -23,7 +23,7 @@
   <meta name="apple-mobile-web-app-title" content="VEEXOZ™">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <link rel="stylesheet" href="css/styles.css?v=6">
+  <link rel="stylesheet" href="css/styles.css?v=7">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -50,6 +50,7 @@
     <a href="#favorites">Favorites</a>
     <a href="#cart">Cart</a>
     <a href="#contact">Contact</a>
+    <button type="button" data-policy>Shipping & Returns</button>
   </nav>
 
   <main id="main">
@@ -84,6 +85,10 @@
         <p class="set-callout-kicker">Set offer</p>
         <p>Buy the Black n' Grey Hoodie and Black n' Grey Sweatpants together for an automatic <strong>15% set discount</strong>.</p>
       </aside>
+      <p class="policy-line">
+        Free shipping across Uzbekistan · 7-day returns
+        <button type="button" class="linkish" data-policy>Details</button>
+      </p>
     </section>
 
     <section class="view" data-view="black-n-grey-hoodie" id="view-black-n-grey-hoodie" hidden></section>
@@ -117,6 +122,7 @@
 
   <footer class="site-footer">
     <p>VEEXOZ</p>
+    <button type="button" class="footer-policy" data-policy>Shipping & Returns</button>
     <div class="footer-links">
       <a class="social-link" href="https://instagram.com/byveexoz" target="_blank" rel="noopener noreferrer">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.2" cy="6.8" r="0.8" fill="currentColor" stroke="none"></circle></svg>
@@ -151,6 +157,21 @@
     <button type="button" class="btn wide" id="chart-close">Close</button>
   </dialog>
 
+  <dialog id="policy-dialog" aria-labelledby="policy-title">
+    <h2 id="policy-title">Shipping & Returns</h2>
+    <div class="policy-body">
+      <section class="policy-block">
+        <h3>Shipping</h3>
+        <p>Free shipping anywhere in Uzbekistan.</p>
+      </section>
+      <section class="policy-block">
+        <h3>Returns</h3>
+        <p>Return an item within 7 days of delivery if you don't like it. Once we receive it back and inspect it, if it is unworn, unwashed, and in original condition, we issue a full refund.</p>
+      </section>
+    </div>
+    <button type="button" class="btn wide" id="policy-close">Close</button>
+  </dialog>
+
   <dialog id="success-dialog" aria-labelledby="success-title">
     <div class="success-mark" aria-hidden="true">
       <svg viewBox="0 0 24 24">
@@ -165,6 +186,6 @@
     <button type="button" class="btn ghost wide" id="success-close">Continue shopping</button>
   </dialog>
 
-  <script src="js/app.js?v=7"></script>
+  <script src="js/app.js?v=8"></script>
 </body>
 </html>
