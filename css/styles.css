@@ -493,6 +493,10 @@ main {
   font-size: 0.92rem;
 }
 
+.policy-line span {
+  flex: 0 1 auto;
+}
+
 .policy-line .linkish {
   min-height: 44px;
   padding: 0;
@@ -1277,8 +1281,9 @@ dialog::backdrop {
     padding-right: 156px;
   }
 
+  #view-home .policy-line,
   .product-info .policy-line {
-    padding-right: 8px;
+    padding-right: 156px;
   }
 
   .product-info .sizes {

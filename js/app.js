@@ -434,7 +434,7 @@ function setCalloutMarkup() {
 function policyLineMarkup() {
   return `
     <p class="policy-line">
-      Free shipping across Uzbekistan · 7-day returns
+      <span>Free shipping across Uzbekistan · 7-day returns</span>
       <button type="button" class="linkish" data-policy>Details</button>
     </p>
   `;
