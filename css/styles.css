@@ -598,7 +598,7 @@ main {
 }
 
 .gallery.is-back .gallery-track {
-  opacity: 0;
+  opacity: 1;
 }
 
 .gallery-track img {
@@ -606,7 +606,7 @@ main {
   width: 100%;
   aspect-ratio: 1 / 1.04;
   object-fit: contain;
-  background: var(--media-bg);
+  background: #ffffff;
   padding: 16px 18px 22px;
   box-sizing: border-box;
 }
@@ -1686,6 +1686,7 @@ body:has(dialog[open]) .float-cart {
   height: 100%;
   object-fit: contain;
   box-sizing: border-box;
+  background: #ffffff;
 }
 
 .gallery-back-reveal {
@@ -1694,7 +1695,6 @@ body:has(dialog[open]) .float-cart {
 
 .reveal-front {
   opacity: 1;
-  transition: opacity 0.28s ease;
 }
 
 .reveal-back,
@@ -1702,13 +1702,15 @@ body:has(dialog[open]) .float-cart {
   position: absolute;
   inset: 0;
   opacity: 0;
-  background: var(--media-bg);
+  background: #ffffff;
   transform: none;
-  transition: opacity 0.28s ease;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
 }
 
-.reveal-media.is-back .reveal-front {
-  opacity: 0;
+.reveal-media.is-back .reveal-front,
+.gallery.is-back .gallery-track {
+  opacity: 1;
 }
 
 .reveal-media.is-back .reveal-back,

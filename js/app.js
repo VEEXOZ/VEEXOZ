@@ -1084,6 +1084,9 @@ function bindReveal(el) {
   if (hint) syncRevealHint(hint, false);
   const href = el.dataset.productHref || "";
 
+  const HOLD_MS = 250;
+  const TAP_SLOP = 18;
+
   let holdTimer = 0;
   let startX = 0;
   let startY = 0;
@@ -1091,6 +1094,8 @@ function bindReveal(el) {
   let revealed = false;
   let moved = false;
   let suppressClick = false;
+  let gestureSettled = false;
+  let trackingTouch = false;
 
   const canReveal = () => {
     if (el.dataset.revealMode === "gallery") {
@@ -1104,63 +1109,122 @@ function bindReveal(el) {
     clearTimeout(holdTimer);
   };
 
+  const armSuppressClick = () => {
+    suppressClick = true;
+    window.setTimeout(() => {
+      suppressClick = false;
+    }, 450);
+  };
+
   const startHold = (x, y) => {
-    if (!canReveal()) return;
     startX = x;
     startY = y;
     holding = true;
     revealed = false;
     moved = false;
+    gestureSettled = false;
     clearTimeout(holdTimer);
+    if (!canReveal()) return;
     holdTimer = window.setTimeout(() => {
-      if (!holding) return;
+      if (!holding || moved) return;
       revealed = true;
-      suppressClick = true;
       setReveal(el, true);
-    }, 180);
+    }, HOLD_MS);
   };
 
-  const endHold = () => {
-    const wasRevealed = revealed;
-    clearHold();
-    if (wasRevealed) {
-      setReveal(el, false);
-      revealed = false;
-      window.setTimeout(() => {
-        suppressClick = false;
-      }, 380);
-    }
-  };
-
-  const openProduct = () => {
-    if (!href || suppressClick || moved || revealed) return;
-    location.hash = href;
-  };
-
-  el.addEventListener("pointerdown", (event) => {
-    if (event.pointerType === "mouse" && FINE_POINTER.matches) return;
-    startHold(event.clientX, event.clientY);
-  });
-  el.addEventListener("pointermove", (event) => {
-    if (!holding) return;
-    if (Math.hypot(event.clientX - startX, event.clientY - startY) > 12) {
+  const trackMove = (x, y) => {
+    if (!holding || moved) return;
+    if (Math.hypot(x - startX, y - startY) > TAP_SLOP) {
       moved = true;
       clearHold();
       if (revealed) setReveal(el, false);
       revealed = false;
     }
+  };
+
+  const releaseReveal = () => {
+    const wasRevealed = revealed;
+    clearHold();
+    if (wasRevealed) {
+      setReveal(el, false);
+      revealed = false;
+    }
+    return wasRevealed;
+  };
+
+  const settleTouchGesture = (allowNavigate) => {
+    if (gestureSettled) return;
+    gestureSettled = true;
+    trackingTouch = false;
+    const wasRevealed = releaseReveal();
+    if (wasRevealed || moved || !allowNavigate) {
+      if (wasRevealed || moved) armSuppressClick();
+      return;
+    }
+    if (!href) return;
+    location.hash = href;
+    armSuppressClick();
+  };
+
+  el.addEventListener(
+    "touchstart",
+    (event) => {
+      const touch = event.changedTouches[0];
+      if (!touch) return;
+      trackingTouch = true;
+      startHold(touch.clientX, touch.clientY);
+    },
+    { passive: true }
+  );
+  el.addEventListener(
+    "touchmove",
+    (event) => {
+      const touch = event.changedTouches[0];
+      if (!touch) return;
+      trackMove(touch.clientX, touch.clientY);
+    },
+    { passive: true }
+  );
+  el.addEventListener(
+    "touchend",
+    () => {
+      settleTouchGesture(true);
+    },
+    { passive: true }
+  );
+  el.addEventListener(
+    "touchcancel",
+    () => {
+      settleTouchGesture(false);
+    },
+    { passive: true }
+  );
+
+  el.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "mouse" && FINE_POINTER.matches) return;
+    if (trackingTouch || holding) return;
+    startHold(event.clientX, event.clientY);
   });
-  el.addEventListener("pointerup", endHold);
+  el.addEventListener("pointermove", (event) => {
+    if (trackingTouch) return;
+    trackMove(event.clientX, event.clientY);
+  });
+  el.addEventListener("pointerup", (event) => {
+    if (event.pointerType === "mouse" && FINE_POINTER.matches) return;
+    if (trackingTouch || gestureSettled) return;
+    settleTouchGesture(true);
+  });
   el.addEventListener("pointercancel", () => {
-    moved = true;
-    endHold();
+    if (trackingTouch || gestureSettled) return;
+    settleTouchGesture(false);
   });
   el.addEventListener("contextmenu", (event) => event.preventDefault());
   el.addEventListener("dragstart", (event) => event.preventDefault());
   el.addEventListener("click", (event) => {
     if (!href) return;
     event.preventDefault();
-    openProduct();
+    if (suppressClick || moved || revealed) return;
+    location.hash = href;
   });
   el.addEventListener("keydown", (event) => {
     if (!href) return;
