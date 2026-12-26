@@ -453,8 +453,11 @@ main {
 }
 
 .card-body {
+  display: block;
   padding: 16px 18px 18px;
   background: var(--panel);
+  color: inherit;
+  text-decoration: none;
 }
 
 .card-body h2 {
@@ -589,7 +592,11 @@ main {
 
 .gallery-track {
   display: flex;
-  transition: transform 0.28s ease;
+  transition: transform 0.28s ease, opacity 0.28s ease;
+}
+
+.gallery.is-back .gallery-track {
+  opacity: 0;
 }
 
 .gallery-track img {
@@ -1044,15 +1051,20 @@ input {
   z-index: 18;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 0;
   min-height: 58px;
+  min-width: 58px;
   padding: 8px 16px 8px 12px;
   border: 1px solid var(--float-border);
   border-radius: 999px;
   background: var(--float-bg);
   color: var(--float-fg);
   box-shadow: var(--shadow);
-  transition: width 0.25s ease, padding 0.25s ease, transform 0.25s ease, min-width 0.25s ease;
+  transform: translateZ(0);
+  transition:
+    padding 0.46s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s ease;
 }
 
 .float-cart-icon {
@@ -1085,26 +1097,56 @@ input {
   font-weight: 800;
   display: grid;
   place-items: center;
+  opacity: 0;
+  transform: scale(0.45);
+  pointer-events: none;
+  transition:
+    opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.float-cart-badge.is-on {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.float-cart-total-wrap {
+  display: grid;
+  grid-template-columns: 1fr;
+  margin-left: 10px;
+  overflow: hidden;
+  opacity: 1;
+  transition:
+    grid-template-columns 0.46s cubic-bezier(0.22, 1, 0.36, 1),
+    margin-left 0.46s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .float-cart-total {
+  min-width: 0;
+  overflow: hidden;
   font-weight: 800;
   letter-spacing: 0.02em;
   white-space: nowrap;
-  transition: opacity 0.2s ease, max-width 0.25s ease;
-  max-width: 140px;
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.46s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .float-cart.is-compact {
   padding: 8px;
-  min-width: 58px;
-  gap: 0;
+}
+
+.float-cart.is-compact .float-cart-total-wrap {
+  grid-template-columns: 0fr;
+  margin-left: 0;
+  opacity: 0;
 }
 
 .float-cart.is-compact .float-cart-total {
-  opacity: 0;
-  max-width: 0;
-  overflow: hidden;
+  transform: translateX(8px);
 }
 
 dialog {
@@ -1595,11 +1637,18 @@ body:has(dialog[open]) .float-cart {
   -webkit-user-select: none;
   user-select: none;
   touch-action: pan-y;
+  cursor: pointer;
+}
+
+.reveal-media:focus-visible {
+  outline: 2px solid var(--accent-line);
+  outline-offset: -2px;
 }
 
 .reveal-media img,
 .gallery.reveal-media img {
   -webkit-touch-callout: none;
+  -webkit-user-select: none;
   -webkit-user-drag: none;
   user-select: none;
   pointer-events: none;
@@ -1617,13 +1666,23 @@ body:has(dialog[open]) .float-cart {
   object-fit: contain;
 }
 
+.reveal-front {
+  opacity: 1;
+  transition: opacity 0.28s ease;
+}
+
 .reveal-back,
 .gallery-back-reveal {
   position: absolute;
   inset: 0;
   opacity: 0;
   background: var(--media-bg);
-  transition: opacity 0.38s ease;
+  transform: none;
+  transition: opacity 0.28s ease;
+}
+
+.reveal-media.is-back .reveal-front {
+  opacity: 0;
 }
 
 .reveal-media.is-back .reveal-back,
@@ -2085,12 +2144,18 @@ body:has(dialog[open]) .float-cart {
   .marquee-track,
   .member-card-sheen,
   .reveal-on-scroll,
+  .reveal-front,
   .reveal-back,
   .gallery-back-reveal,
+  .gallery-track,
   .lineup-card,
   .btn,
   .card,
-  .member-card {
+  .member-card,
+  .float-cart,
+  .float-cart-badge,
+  .float-cart-total-wrap,
+  .float-cart-total {
     animation: none !important;
     transition: none !important;
   }

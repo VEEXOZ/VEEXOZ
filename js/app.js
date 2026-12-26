@@ -435,7 +435,8 @@ function renderCartChrome() {
   const badge = $("#float-badge");
   const totalEl = $("#float-total");
   badge.textContent = String(count);
-  badge.hidden = count === 0;
+  badge.classList.toggle("is-on", count > 0);
+  badge.setAttribute("aria-hidden", String(count === 0));
   totalEl.textContent = formatAmount(pricing.total);
   $("#float-cart").setAttribute(
     "aria-label",
@@ -608,7 +609,7 @@ function galleryMarkup(product) {
     .join("");
   const back = backImage(product);
   return `
-    <div class="gallery reveal-media" data-gallery="${product.id}" data-reveal data-reveal-mode="gallery">
+    <div class="gallery reveal-media" data-gallery="${product.id}" data-reveal data-reveal-mode="gallery" draggable="false">
       <div class="gallery-track">${slides}</div>
       <img class="gallery-back-reveal" src="${back.src}" alt="${back.alt}" draggable="false">
       <span class="reveal-hint" data-reveal-hint>${revealHintLabel(false)}</span>
@@ -728,7 +729,7 @@ function setSlide(productId, index, animate = true) {
   const gallery = $(`[data-gallery="${productId}"]`);
   if (!gallery) return;
   const track = $(".gallery-track", gallery);
-  track.style.transition = animate ? "transform 0.28s ease" : "none";
+  track.style.transition = animate ? "transform 0.28s ease, opacity 0.28s ease" : "none";
   track.style.transform = `translateX(-${ui.slide * 100}%)`;
   $$("[data-dot]", gallery).forEach((dot, i) => {
     dot.setAttribute("aria-current", String(i === ui.slide));
@@ -1068,14 +1069,17 @@ function setReveal(el, on) {
 function bindReveal(el) {
   if (!el || el.dataset.revealBound === "1") return;
   el.dataset.revealBound = "1";
+  el.setAttribute("draggable", "false");
   const hint = $("[data-reveal-hint]", el);
   if (hint) hint.textContent = revealHintLabel(false);
+  const href = el.dataset.productHref || "";
 
   let holdTimer = 0;
   let startX = 0;
   let startY = 0;
   let holding = false;
   let revealed = false;
+  let moved = false;
   let suppressClick = false;
 
   const canReveal = () => {
@@ -1096,13 +1100,14 @@ function bindReveal(el) {
     startY = y;
     holding = true;
     revealed = false;
+    moved = false;
     clearTimeout(holdTimer);
     holdTimer = window.setTimeout(() => {
       if (!holding) return;
       revealed = true;
       suppressClick = true;
       setReveal(el, true);
-    }, 150);
+    }, 180);
   };
 
   const endHold = () => {
@@ -1117,6 +1122,11 @@ function bindReveal(el) {
     }
   };
 
+  const openProduct = () => {
+    if (!href || suppressClick || moved || revealed) return;
+    location.hash = href;
+  };
+
   el.addEventListener("pointerdown", (event) => {
     if (event.pointerType === "mouse" && FINE_POINTER.matches) return;
     startHold(event.clientX, event.clientY);
@@ -1124,30 +1134,36 @@ function bindReveal(el) {
   el.addEventListener("pointermove", (event) => {
     if (!holding) return;
     if (Math.hypot(event.clientX - startX, event.clientY - startY) > 12) {
+      moved = true;
       clearHold();
       if (revealed) setReveal(el, false);
       revealed = false;
     }
   });
   el.addEventListener("pointerup", endHold);
-  el.addEventListener("pointercancel", endHold);
+  el.addEventListener("pointercancel", () => {
+    moved = true;
+    endHold();
+  });
   el.addEventListener("contextmenu", (event) => event.preventDefault());
   el.addEventListener("dragstart", (event) => event.preventDefault());
+  el.addEventListener("click", (event) => {
+    if (!href) return;
+    event.preventDefault();
+    openProduct();
+  });
+  el.addEventListener("keydown", (event) => {
+    if (!href) return;
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    location.hash = href;
+  });
 
   if (FINE_POINTER.matches) {
     el.addEventListener("mouseenter", () => {
       if (canReveal()) setReveal(el, true);
     });
     el.addEventListener("mouseleave", () => setReveal(el, false));
-  }
-
-  const link = el.closest("a");
-  if (link) {
-    link.addEventListener("click", (event) => {
-      if (!suppressClick) return;
-      event.preventDefault();
-      event.stopPropagation();
-    });
   }
 }
 
@@ -1342,11 +1358,12 @@ function bindChrome() {
   window.addEventListener(
     "scroll",
     () => {
-      $("#float-cart").classList.add("is-compact");
+      const cart = $("#float-cart");
+      if (!cart.classList.contains("is-compact")) cart.classList.add("is-compact");
       clearTimeout(state.scrollTimer);
       state.scrollTimer = setTimeout(() => {
-        $("#float-cart").classList.remove("is-compact");
-      }, 280);
+        cart.classList.remove("is-compact");
+      }, 460);
     },
     { passive: true }
   );

@@ -16,14 +16,14 @@
   <meta name="twitter:title" content="VEEXOZ™ | VXZ">
   <meta name="twitter:description" content="Pre-order the VEEXOZ Black n' Grey Hoodie and Black n' Grey Sweatpants. Off Script.">
   <meta name="twitter:image" content="https://veexoz.com/favicon.png?v=5">
-  <script src="js/theme.js?v=12"></script>
+  <script src="js/theme.js?v=13"></script>
   <link rel="icon" type="image/png" sizes="512x512" href="favicon.png?v=5">
   <link rel="apple-touch-icon" href="favicon.png?v=5">
   <link rel="manifest" href="manifest.webmanifest?v=5">
   <meta name="apple-mobile-web-app-title" content="VEEXOZ™">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <link rel="stylesheet" href="css/styles.css?v=12">
+  <link rel="stylesheet" href="css/styles.css?v=13">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -86,42 +86,42 @@
           <h2>Numbered pieces</h2>
         </div>
         <div class="grid lineup-grid">
-          <a class="card lineup-card lineup-card-set" href="#black-n-grey-hoodie">
-            <div class="card-media reveal-media" data-reveal data-set-reveal>
+          <article class="card lineup-card lineup-card-set">
+            <div class="card-media reveal-media" data-reveal data-set-reveal data-product-href="#black-n-grey-hoodie" role="link" tabindex="0" aria-label="View Black n' Grey Set" draggable="false">
               <img class="reveal-front" src="products/black-n-grey-hoodie-front.jpg" alt="Black n' Grey full set front view" draggable="false">
               <img class="reveal-back" src="products/black-n-grey-hoodie-back.jpg" alt="" aria-hidden="true" draggable="false">
               <span class="reveal-hint" data-reveal-hint>HOLD FOR BACK</span>
             </div>
-            <div class="card-body">
+            <a class="card-body" href="#black-n-grey-hoodie">
               <p class="lineup-index">P1 / 01.0 Full Set</p>
               <h2>Black n' Grey Set</h2>
               <p class="price">763 300 UZS</p>
-            </div>
-          </a>
-          <a class="card lineup-card" href="#black-n-grey-hoodie">
-            <div class="card-media reveal-media" data-reveal>
+            </a>
+          </article>
+          <article class="card lineup-card">
+            <div class="card-media reveal-media" data-reveal data-product-href="#black-n-grey-hoodie" role="link" tabindex="0" aria-label="View Black n' Grey Hoodie" draggable="false">
               <img class="reveal-front" src="products/black-n-grey-hoodie-front.jpg" alt="Black n' Grey Hoodie" draggable="false">
               <img class="reveal-back" src="products/black-n-grey-hoodie-back.jpg" alt="" aria-hidden="true" draggable="false">
               <span class="reveal-hint" data-reveal-hint>HOLD FOR BACK</span>
             </div>
-            <div class="card-body">
+            <a class="card-body" href="#black-n-grey-hoodie">
               <p class="lineup-index">P1 / 01.1 Black n' Grey Hoodie</p>
               <h2>Black n' Grey Hoodie</h2>
               <p class="price">449 000 UZS</p>
-            </div>
-          </a>
-          <a class="card lineup-card" href="#black-n-grey-pants">
-            <div class="card-media reveal-media" data-reveal>
+            </a>
+          </article>
+          <article class="card lineup-card">
+            <div class="card-media reveal-media" data-reveal data-product-href="#black-n-grey-pants" role="link" tabindex="0" aria-label="View Black n' Grey Sweatpants" draggable="false">
               <img class="reveal-front" src="products/black-n-grey-pants-front.jpg" alt="Black n' Grey Sweatpants" draggable="false">
               <img class="reveal-back" src="products/black-n-grey-pants-back.jpg" alt="" aria-hidden="true" draggable="false">
               <span class="reveal-hint" data-reveal-hint>HOLD FOR BACK</span>
             </div>
-            <div class="card-body">
+            <a class="card-body" href="#black-n-grey-pants">
               <p class="lineup-index">P1 / 01.2 Black n' Grey Sweatpants</p>
               <h2>Black n' Grey Sweatpants</h2>
               <p class="price">449 000 UZS</p>
-            </div>
-          </a>
+            </a>
+          </article>
         </div>
       </div>
 
@@ -275,9 +275,11 @@
         <circle cx="10" cy="20" r="1.3"></circle>
         <circle cx="18" cy="20" r="1.3"></circle>
       </svg>
-      <span class="float-cart-badge" id="float-badge" hidden>0</span>
+      <span class="float-cart-badge" id="float-badge" aria-hidden="true">0</span>
     </span>
-    <span class="float-cart-total" id="float-total">0</span>
+    <span class="float-cart-total-wrap">
+      <span class="float-cart-total" id="float-total">0</span>
+    </span>
   </button>
 
   <dialog id="chart-dialog">
@@ -397,6 +399,6 @@
     <button type="button" class="btn ghost wide" id="success-close">Continue shopping</button>
   </dialog>
 
-  <script src="js/app.js?v=12"></script>
+  <script src="js/app.js?v=13"></script>
 </body>
 </html>
