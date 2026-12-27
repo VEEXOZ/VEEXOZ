@@ -886,58 +886,63 @@ function showInfoDialog(dialogSel, titleSel) {
   $(titleSel)?.focus();
 }
 
-function measureDoubleArrow(x1, y1, x2, y2) {
+function measureDimLine(x1, y1, x2, y2, tick) {
   const dx = x2 - x1;
   const dy = y2 - y1;
   const len = Math.hypot(dx, dy) || 1;
-  const ux = dx / len;
-  const uy = dy / len;
-  const px = -uy;
-  const py = ux;
-  const head = 11;
-  const wing = 5;
-  const inset = 1.2;
-  const ax1 = x1 + ux * inset;
-  const ay1 = y1 + uy * inset;
-  const ax2 = x2 - ux * inset;
-  const ay2 = y2 - uy * inset;
-  const headStart = `${x1},${y1} ${x1 + ux * head + px * wing},${y1 + uy * head + py * wing} ${x1 + ux * head - px * wing},${y1 + uy * head - py * wing}`;
-  const headEnd = `${x2},${y2} ${x2 - ux * head + px * wing},${y2 - uy * head + py * wing} ${x2 - ux * head - px * wing},${y2 - uy * head - py * wing}`;
+  const px = (-dy / len) * tick;
+  const py = (dx / len) * tick;
   return `
-    <g class="measure-arrow">
-      <line class="measure-arrow-halo" x1="${ax1}" y1="${ay1}" x2="${ax2}" y2="${ay2}"/>
-      <polygon class="measure-arrow-halo" points="${headStart}"/>
-      <polygon class="measure-arrow-halo" points="${headEnd}"/>
-      <line class="measure-arrow-core" x1="${ax1}" y1="${ay1}" x2="${ax2}" y2="${ay2}"/>
-      <polygon class="measure-arrow-core" points="${headStart}"/>
-      <polygon class="measure-arrow-core" points="${headEnd}"/>
+    <g class="measure-dim">
+      <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>
+      <line x1="${x1 - px}" y1="${y1 - py}" x2="${x1 + px}" y2="${y1 + py}"/>
+      <line x1="${x2 - px}" y1="${y2 - py}" x2="${x2 + px}" y2="${y2 + py}"/>
     </g>
   `;
 }
 
-function measureLabel(x, y, text) {
-  const width = Math.max(58, text.length * 9.2 + 18);
-  const height = 22;
-  return `
-    <g class="measure-label" transform="translate(${x} ${y})">
-      <rect x="${-width / 2}" y="${-height / 2}" width="${width}" height="${height}" rx="11"/>
-      <text text-anchor="middle" dominant-baseline="central">${text}</text>
-    </g>
-  `;
+function measureGuide(x1, y1, x2, y2) {
+  return `<line class="measure-guide" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+}
+
+function measureLabel(x, y, text, anchor = "middle", rotate = 0) {
+  const transform = rotate ? ` transform="rotate(${rotate} ${x} ${y})"` : "";
+  return `<text class="measure-label" x="${x}" y="${y}" text-anchor="${anchor}"${transform}>${text}</text>`;
 }
 
 function hoodieMeasureDiagram() {
+  const ox = 156;
+  const oy = 28;
+  const x = (value) => value + ox;
+  const y = (value) => value + oy;
+  const sleeveStart = [148, 146];
+  const sleeveEnd = [28, 534];
+  const sleeveDx = sleeveEnd[0] - sleeveStart[0];
+  const sleeveDy = sleeveEnd[1] - sleeveStart[1];
+  const sleeveLen = Math.hypot(sleeveDx, sleeveDy);
+  const sleeveOut = 64;
+  const sleevePx = (-sleeveDy / sleeveLen) * sleeveOut;
+  const sleevePy = (sleeveDx / sleeveLen) * sleeveOut;
+  const sleeveA = [sleeveStart[0] + sleevePx, sleeveStart[1] + sleevePy];
+  const sleeveB = [sleeveEnd[0] + sleevePx, sleeveEnd[1] + sleevePy];
   return `
     <figure class="measure-figure">
       <div class="measure-stage measure-stage-hoodie">
         <img class="measure-sketch" src="brand/size-chart-hoodie.png" width="640" height="551" alt="Flat hoodie sketch for chest, length, and sleeve measurements">
-        <svg class="measure-overlay" viewBox="0 0 640 551" aria-hidden="true">
-          ${measureDoubleArrow(171, 190, 468, 190)}
-          ${measureLabel(320, 166, "CHEST")}
-          ${measureDoubleArrow(228, 102, 228, 498)}
-          ${measureLabel(268, 300, "LENGTH")}
-          ${measureDoubleArrow(500, 150, 612, 524)}
-          ${measureLabel(548, 318, "SLEEVE")}
+        <svg class="measure-overlay" viewBox="0 0 980 730" aria-hidden="true">
+          ${measureGuide(x(sleeveStart[0]), y(sleeveStart[1]), x(sleeveA[0]), y(sleeveA[1]))}
+          ${measureGuide(x(sleeveEnd[0]), y(sleeveEnd[1]), x(sleeveB[0]), y(sleeveB[1]))}
+          ${measureDimLine(x(sleeveA[0]), y(sleeveA[1]), x(sleeveB[0]), y(sleeveB[1]), 16)}
+          ${measureLabel((x(sleeveA[0]) + x(sleeveB[0])) / 2 - 18, (y(sleeveA[1]) + y(sleeveB[1])) / 2 + 8, "SLEEVE", "end")}
+          ${measureGuide(x(456), y(102), x(668), y(102))}
+          ${measureGuide(x(628), y(512), x(668), y(512))}
+          ${measureGuide(x(668), y(498), x(668), y(512))}
+          ${measureDimLine(x(668), y(102), x(668), y(498), 16)}
+          ${measureLabel(x(686), y(308), "LENGTH", "start")}
+          ${measureGuide(x(171), y(504), x(171), y(572))}
+          ${measureGuide(x(468), y(504), x(468), y(572))}
+          ${measureDimLine(x(171), y(572), x(468), y(572), 16)}
+          ${measureLabel(x(320), y(604), "CHEST")}
         </svg>
       </div>
       <figcaption>Chest is full circumference around the chest. Length is collar seam to hem. Sleeve is shoulder seam to cuff.</figcaption>
@@ -946,17 +951,27 @@ function hoodieMeasureDiagram() {
 }
 
 function pantsMeasureDiagram() {
+  const ox = 120;
+  const oy = 54;
+  const x = (value) => value + ox;
+  const y = (value) => value + oy;
   return `
     <figure class="measure-figure">
       <div class="measure-stage measure-stage-pants">
         <img class="measure-sketch" src="brand/size-chart-pants.png" width="399" height="640" alt="Flat sweatpants sketch for waist, inseam, and length measurements">
-        <svg class="measure-overlay" viewBox="0 0 399 640" aria-hidden="true">
-          ${measureDoubleArrow(92, 40, 307, 40)}
-          ${measureLabel(200, 18, "WAIST")}
-          ${measureDoubleArrow(220, 220, 220, 614)}
-          ${measureLabel(268, 420, "INSEAM")}
-          ${measureDoubleArrow(8, 16, 8, 622)}
-          ${measureLabel(52, 340, "LENGTH")}
+        <svg class="measure-overlay" viewBox="0 0 640 750" aria-hidden="true">
+          ${measureGuide(x(98), y(14), x(98), y(-10))}
+          ${measureGuide(x(300), y(14), x(300), y(-10))}
+          ${measureDimLine(x(98), y(-10), x(300), y(-10), 14)}
+          ${measureLabel(x(199), y(-24), "WAIST")}
+          ${measureGuide(x(104), y(14), x(-34), y(14))}
+          ${measureGuide(x(14), y(622), x(-34), y(622))}
+          ${measureDimLine(x(-34), y(14), x(-34), y(622), 14)}
+          ${measureLabel(x(-58), y(318), "LENGTH", "middle", -90)}
+          ${measureGuide(x(356), y(211), x(438), y(211))}
+          ${measureGuide(x(384), y(622), x(438), y(622))}
+          ${measureDimLine(x(438), y(211), x(438), y(622), 14)}
+          ${measureLabel(x(462), y(416), "INSEAM", "middle", 90)}
         </svg>
       </div>
       <figcaption>Waist is relaxed to stretched. Inseam is crotch seam to hem. Length is waistband to hem.</figcaption>
