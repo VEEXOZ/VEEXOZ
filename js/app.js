@@ -1422,6 +1422,26 @@ function currentMember() {
   return member && member.id ? member : null;
 }
 
+const MEMBER_SIGNUP_EMAIL = "veexozclo@gmail.com";
+const MEMBER_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const TELEGRAM_USERNAME_RE = /^[A-Za-z0-9_]{4,32}$/;
+
+function normalizeTelegramHandle(value) {
+  let handle = String(value || "").trim();
+  handle = handle.replace(/^https?:\/\//i, "");
+  handle = handle.replace(/^t\.me\//i, "");
+  handle = handle.replace(/\/$/, "");
+  if (handle.startsWith("@")) handle = handle.slice(1);
+  if (!TELEGRAM_USERNAME_RE.test(handle)) return "";
+  return `@${handle}`;
+}
+
+function normalizeMemberContact(value) {
+  const contact = String(value || "").trim();
+  if (MEMBER_EMAIL_RE.test(contact)) return contact;
+  return normalizeTelegramHandle(contact);
+}
+
 function memberSuccessCopy(member) {
   const passId = memberPassLabel(member);
   if (member.creditUsed) {
@@ -1490,18 +1510,16 @@ function closeMemberCard() {
 async function claimMember(event) {
   event.preventDefault();
   const firstName = cleanFirstName($("#member-firstname")?.value);
-  const contact = $("#member-contact").value.trim();
+  const contact = normalizeMemberContact($("#member-contact").value);
   const optin = $("#member-optin").checked;
   const msg = $("#member-msg");
   const submit = $("#member-submit");
-  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact);
-  const telegramOk = /^@[A-Za-z0-9_]{5,32}$/.test(contact);
   if (!firstName) {
     msg.className = "err";
     msg.textContent = "Enter your first name.";
     return;
   }
-  if (!emailOk && !telegramOk) {
+  if (!contact) {
     msg.className = "err";
     msg.textContent = "Enter a valid email or Telegram @handle.";
     return;
@@ -1517,7 +1535,7 @@ async function claimMember(event) {
     type: "member_signup",
     _subject: "VEEXOZ X Pass signup",
     Name: firstName,
-    Email: "",
+    Email: MEMBER_SIGNUP_EMAIL,
     Number: contact,
     Contact: contact,
     MemberId: memberCode,
@@ -1707,6 +1725,7 @@ window.VEEXOZ = {
   PRICE,
   canonicalProductId,
   ENDPOINT,
+  normalizeMemberContact,
   getState: () => state,
   getTheme: currentTheme,
   currentMember,
