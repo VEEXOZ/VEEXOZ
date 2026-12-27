@@ -381,6 +381,33 @@ function route() {
   setMenu(false);
   window.scrollTo(0, 0);
   render();
+  if (scrollToLineupAfterRoute && active === "home") {
+    scrollToLineupAfterRoute = false;
+    requestAnimationFrame(() => scrollToLineup());
+  }
+}
+
+let scrollToLineupAfterRoute = false;
+
+function scrollToLineup() {
+  const target = $("#lineup") || $(".lineup-grid");
+  if (!target) return;
+  target.scrollIntoView({
+    behavior: REDUCE_MOTION.matches ? "auto" : "smooth",
+    block: "start",
+  });
+}
+
+function shopTheSet(event) {
+  event?.preventDefault();
+  if (currentRoute() === "home") {
+    if (location.hash !== "#home") history.replaceState(null, "", "#home");
+    scrollToLineup();
+    return;
+  }
+  scrollToLineupAfterRoute = true;
+  if ((location.hash || "#home") === "#home") route();
+  else location.hash = "#home";
 }
 
 function isFavorite(id) {
@@ -461,10 +488,11 @@ function renderCartChrome() {
 
 function setCalloutMarkup() {
   return `
-    <aside class="set-callout">
+    <a class="set-callout" href="#home" data-shop-set>
       <p class="set-callout-kicker">Set offer</p>
       <p>Buy the Black n' Grey Hoodie and Black n' Grey Sweatpants together for an automatic <strong>15% set discount</strong>.</p>
-    </aside>
+      <span class="set-callout-cta">Shop the set · 763 300 UZS</span>
+    </a>
   `;
 }
 
@@ -1317,10 +1345,32 @@ function syncMemberUi() {
   if (!form || !success) return;
   form.hidden = Boolean(member);
   success.hidden = !member;
+  syncPromoPill();
+}
+
+function memberPromptSeen() {
+  return load(STORAGE.memberPrompt, "") === "seen";
+}
+
+function syncPromoPill() {
+  const pill = $("#float-promo");
+  if (!pill) return;
+  const dialogOpen = Boolean($("#member-dialog")?.open);
+  const show = memberPromptSeen() && !currentMember() && !dialogOpen;
+  pill.hidden = !show;
+  pill.setAttribute("aria-hidden", String(!show));
+  if (!show) {
+    pill.classList.remove("is-on");
+    return;
+  }
+  requestAnimationFrame(() => {
+    if (!pill.hidden) pill.classList.add("is-on");
+  });
 }
 
 function markMemberPromptSeen() {
   save(STORAGE.memberPrompt, "seen");
+  syncPromoPill();
 }
 
 function openMemberCard() {
@@ -1330,12 +1380,14 @@ function openMemberCard() {
   if (!dialog) return;
   dialog.showModal();
   dialog.scrollTop = 0;
+  syncPromoPill();
   $("#member-title")?.focus();
 }
 
 function closeMemberCard() {
   markMemberPromptSeen();
   $("#member-dialog")?.close();
+  syncPromoPill();
 }
 
 async function claimMember(event) {
@@ -1454,8 +1506,8 @@ function maybeAutoOpenMember() {
   if (load(STORAGE.memberPrompt, "") === "seen") return;
   window.setTimeout(() => {
     if (currentMember() || document.querySelector("dialog[open]")) return;
-    markMemberPromptSeen();
     openMemberCard();
+    markMemberPromptSeen();
   }, 2400);
 }
 
@@ -1467,7 +1519,12 @@ function bindStudio() {
   $("#member-form")?.addEventListener("submit", claimMember);
   $("#member-close")?.addEventListener("click", closeMemberCard);
   $("#member-dismiss")?.addEventListener("click", closeMemberCard);
-  $("#member-dialog")?.addEventListener("close", markMemberPromptSeen);
+  $("#member-dialog")?.addEventListener("close", () => {
+    markMemberPromptSeen();
+    syncPromoPill();
+  });
+  $("#float-promo")?.addEventListener("click", openMemberCard);
+  syncPromoPill();
   maybeAutoOpenMember();
 }
 
@@ -1516,6 +1573,10 @@ function bindChrome() {
     if (event.target.closest("[data-claim-card]")) {
       event.preventDefault();
       openMemberCard();
+      return;
+    }
+    if (event.target.closest("[data-shop-set]")) {
+      shopTheSet(event);
     }
   });
   syncChromeHeight();

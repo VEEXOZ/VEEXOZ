@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>VEEXOZ | VXZ</title>
   <meta name="description" content="VEEXOZ VXZ Black n' Grey Hoodie and Black n' Grey Sweatpants. Pre-order the drop.">
   <meta name="theme-color" content="#bdff00">
@@ -16,14 +16,14 @@
   <meta name="twitter:title" content="VEEXOZ™ | VXZ">
   <meta name="twitter:description" content="Pre-order the VEEXOZ Black n' Grey Hoodie and Black n' Grey Sweatpants. Off Script.">
   <meta name="twitter:image" content="https://veexoz.com/favicon.png?v=5">
-  <script src="js/theme.js?v=16"></script>
+  <script src="js/theme.js?v=17"></script>
   <link rel="icon" type="image/png" sizes="512x512" href="favicon.png?v=5">
   <link rel="apple-touch-icon" href="favicon.png?v=5">
   <link rel="manifest" href="manifest.webmanifest?v=5">
   <meta name="apple-mobile-web-app-title" content="VEEXOZ™">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <link rel="stylesheet" href="css/styles.css?v=16">
+  <link rel="stylesheet" href="css/styles.css?v=17">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -80,7 +80,7 @@
         <div class="rule"></div>
       </div>
 
-      <div class="studio-block reveal-on-scroll">
+      <div class="studio-block reveal-on-scroll" id="lineup">
         <div class="studio-head">
           <p class="studio-kicker">P1 / Line-up</p>
           <h2>Numbered pieces</h2>
@@ -205,10 +205,11 @@
         </div>
       </section>
 
-      <aside class="set-callout">
+      <a class="set-callout" href="#home" data-shop-set>
         <p class="set-callout-kicker">Set offer</p>
         <p>Buy the Black n' Grey Hoodie and Black n' Grey Sweatpants together for an automatic <strong>15% set discount</strong>.</p>
-      </aside>
+        <span class="set-callout-cta">Shop the set · 763 300 UZS</span>
+      </a>
       <p class="policy-line">
         <span>Free shipping across Uzbekistan · 7-day returns</span>
         <button type="button" class="linkish" data-policy>Details</button>
@@ -267,6 +268,8 @@
       </a>
     </div>
   </footer>
+
+  <button class="float-promo" id="float-promo" type="button" hidden aria-label="Open Member Card promo">PROMO</button>
 
   <button class="float-cart" id="float-cart" type="button" aria-label="Cart, empty">
     <span class="float-cart-icon">
@@ -399,6 +402,6 @@
     <button type="button" class="btn ghost wide" id="success-close">Continue shopping</button>
   </dialog>
 
-  <script src="js/app.js?v=16"></script>
+  <script src="js/app.js?v=17"></script>
 </body>
 </html>

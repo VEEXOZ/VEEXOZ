@@ -476,6 +476,7 @@ main {
 }
 
 .set-callout {
+  display: block;
   max-width: 1080px;
   margin: 18px auto 0;
   background: var(--callout-bg);
@@ -483,6 +484,20 @@ main {
   border: 1px solid var(--callout-border);
   border-radius: var(--radius);
   padding: 14px 16px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.set-callout-cta {
+  display: inline-block;
+  margin-top: 10px;
+  color: var(--callout-strong);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+#lineup {
+  scroll-margin-top: calc(var(--chrome-h) + 12px);
 }
 
 .set-callout p {
@@ -1048,10 +1063,43 @@ input {
   min-height: 44px;
 }
 
+.float-promo {
+  position: fixed;
+  left: max(16px, env(safe-area-inset-left));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 18;
+  min-height: 58px;
+  padding: 0 18px;
+  border: 1px solid var(--float-border);
+  border-radius: 999px;
+  background: var(--float-bg);
+  color: var(--float-fg);
+  box-shadow: var(--shadow);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition:
+    opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s ease;
+}
+
+.float-promo.is-on {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.float-promo[hidden] {
+  display: none;
+}
+
 .float-cart {
   position: fixed;
-  right: 16px;
-  bottom: 18px;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
   z-index: 18;
   display: flex;
   align-items: center;
@@ -1166,7 +1214,8 @@ dialog::backdrop {
   background: rgba(8, 8, 8, 0.72);
 }
 
-body:has(dialog[open]) .float-cart {
+body:has(dialog[open]) .float-cart,
+body:has(#member-dialog[open]) .float-promo {
   visibility: hidden;
 }
 
@@ -2202,6 +2251,7 @@ body:has(dialog[open]) .float-cart {
   .card,
   .member-card,
   .float-cart,
+  .float-promo,
   .float-cart-badge,
   .float-cart-total-wrap,
   .float-cart-total {
