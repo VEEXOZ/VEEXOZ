@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>VEEXOZ | VXZ</title>
   <meta name="description" content="VEEXOZ VXZ Black n' Grey Hoodie and Black n' Grey Sweatpants. Pre-order the drop.">
   <meta name="theme-color" content="#bdff00">
@@ -16,14 +16,14 @@
   <meta name="twitter:title" content="VEEXOZ™ | VXZ">
   <meta name="twitter:description" content="Pre-order the VEEXOZ Black n' Grey Hoodie and Black n' Grey Sweatpants. Off Script.">
   <meta name="twitter:image" content="https://veexoz.com/favicon.png?v=5">
-  <script src="js/theme.js?v=5"></script>
+  <script src="js/theme.js?v=20"></script>
   <link rel="icon" type="image/png" sizes="512x512" href="favicon.png?v=5">
   <link rel="apple-touch-icon" href="favicon.png?v=5">
   <link rel="manifest" href="manifest.webmanifest?v=5">
   <meta name="apple-mobile-web-app-title" content="VEEXOZ™">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <link rel="stylesheet" href="css/styles.css?v=9">
+  <link rel="stylesheet" href="css/styles.css?v=29">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -36,6 +36,7 @@
         <span>VEEXOZ<sup>™</sup></span>
       </a>
       <div class="header-actions">
+        <button class="claim-btn" type="button" data-claim-card>X Pass</button>
         <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to Dark Side">
           <span class="theme-toggle-icon" aria-hidden="true"></span>
           <span class="theme-toggle-label">Light</span>
@@ -45,6 +46,46 @@
         </button>
       </div>
     </header>
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <div class="marquee-group">
+          <span>VEEXOZ™ · OFF SCRIPT · </span>
+          <span>VEEXOZ™ · OFF SCRIPT · </span>
+          <span>VEEXOZ™ · OFF SCRIPT · </span>
+          <span>VEEXOZ™ · OFF SCRIPT · </span>
+          <span>VEEXOZ™ · OFF SCRIPT · </span>
+          <span>VEEXOZ™ · OFF SCRIPT · </span>
+          <span>VEEXOZ™ · OFF SCRIPT · </span>
+          <span>VEEXOZ™ · OFF SCRIPT · </span>
+          <span>VEEXOZ™ · OFF SCRIPT · </span>
+          <span>VEEXOZ™ · OFF SCRIPT · </span>
+          <span>VEEXOZ™ · OFF SCRIPT · </span>
+          <span>VEEXOZ™ · OFF SCRIPT · </span>
+          <span>VEEXOZ™ · OFF SCRIPT · </span>
+          <span>VEEXOZ™ · OFF SCRIPT · </span>
+          <span>VEEXOZ™ · OFF SCRIPT · </span>
+          <span>VEEXOZ™ · OFF SCRIPT · </span>
+        </div>
+        <div class="marquee-group">
+          <span>VEEXOZ™ · OFF SCRIPT · </span>
+          <span>VEEXOZ™ · OFF SCRIPT · </span>
+          <span>VEEXOZ™ · OFF SCRIPT · </span>
+          <span>VEEXOZ™ · OFF SCRIPT · </span>
+          <span>VEEXOZ™ · OFF SCRIPT · </span>
+          <span>VEEXOZ™ · OFF SCRIPT · </span>
+          <span>VEEXOZ™ · OFF SCRIPT · </span>
+          <span>VEEXOZ™ · OFF SCRIPT · </span>
+          <span>VEEXOZ™ · OFF SCRIPT · </span>
+          <span>VEEXOZ™ · OFF SCRIPT · </span>
+          <span>VEEXOZ™ · OFF SCRIPT · </span>
+          <span>VEEXOZ™ · OFF SCRIPT · </span>
+          <span>VEEXOZ™ · OFF SCRIPT · </span>
+          <span>VEEXOZ™ · OFF SCRIPT · </span>
+          <span>VEEXOZ™ · OFF SCRIPT · </span>
+          <span>VEEXOZ™ · OFF SCRIPT · </span>
+        </div>
+      </div>
+    </div>
   </div>
 
   <nav class="nav-panel" id="nav-panel" hidden>
@@ -53,6 +94,7 @@
     <a href="#favorites">Favorites</a>
     <a href="#cart">Cart</a>
     <a href="#contact">Contact</a>
+    <button type="button" data-claim-card>Claim X Pass</button>
     <button type="button" data-policy>Shipping & Returns</button>
     <button type="button" data-faq>FAQ</button>
     <button type="button" data-about>About</button>
@@ -60,44 +102,92 @@
 
   <main id="main">
     <section data-view="home" id="view-home">
-      <div class="hero">
-        <p class="kicker">VXZ</p>
+      <div class="hero studio-hero">
         <h1>VEEXOZ</h1>
-        <p>Black n' Grey Hoodie and Black n' Grey Sweatpants. Pre-order the drop and we will notify you when it comes out.</p>
-        <div class="rule"></div>
+        <p>Black n' Grey</p>
+        <div class="hero-cta">
+          <a class="btn" href="#black-n-grey-set">Shop the set</a>
+        </div>
       </div>
-      <div class="grid">
-        <a class="card" href="#black-n-grey-hoodie">
-          <div class="card-media">
-            <img src="products/black-n-grey-hoodie-front.jpg" alt="Black n' Grey Hoodie">
-          </div>
-          <div class="card-body">
-            <h2>Black n' Grey Hoodie</h2>
-            <p class="price">449 000 UZS</p>
-          </div>
-        </a>
-        <a class="card" href="#black-n-grey-pants">
-          <div class="card-media">
-            <img src="products/black-n-grey-pants-front.jpg" alt="Black n' Grey Sweatpants">
-          </div>
-          <div class="card-body">
-            <h2>Black n' Grey Sweatpants</h2>
-            <p class="price">449 000 UZS</p>
-          </div>
-        </a>
+
+      <div class="studio-block reveal-on-scroll" id="lineup">
+        <div class="grid lineup-grid">
+          <article class="card lineup-card lineup-card-set">
+            <div class="card-media reveal-media" data-reveal data-set-reveal data-product-href="#black-n-grey-set" role="link" tabindex="0" aria-label="View Black n' Grey Set" draggable="false">
+              <img class="reveal-front" src="products/black-n-grey-hoodie-front.jpg" alt="Black n' Grey full set front view" draggable="false">
+              <img class="reveal-back" src="products/black-n-grey-hoodie-back.jpg" alt="" aria-hidden="true" draggable="false">
+              <span class="reveal-hint" data-reveal-hint role="img" aria-label="Hold to view back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 11.2V7.1a1.45 1.45 0 0 1 2.9 0v3.4"/><path d="M11.1 10.4V5.8a1.45 1.45 0 0 1 2.9 0v5.1"/><path d="M14 11.2V8.1a1.45 1.45 0 1 1 2.9 0v5.6c0 3.15-2.15 5.4-5.35 5.4h-1.2c-2.05 0-3.45-.75-4.45-2.15L4.4 14.7a1.35 1.35 0 0 1 2.15-1.62L8.2 15.1"/></svg></span>
+            </div>
+            <a class="card-body" href="#black-n-grey-set">
+              <h2>Black n' Grey Set</h2>
+              <p class="price">763 300 UZS</p>
+            </a>
+          </article>
+          <article class="card lineup-card">
+            <div class="card-media reveal-media" data-reveal data-product-href="#black-n-grey-hoodie" role="link" tabindex="0" aria-label="View Black n' Grey Hoodie" draggable="false">
+              <img class="reveal-front" src="products/black-n-grey-hoodie-front.jpg" alt="Black n' Grey Hoodie" draggable="false">
+              <img class="reveal-back" src="products/black-n-grey-hoodie-back.jpg" alt="" aria-hidden="true" draggable="false">
+              <span class="reveal-hint" data-reveal-hint role="img" aria-label="Hold to view back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 11.2V7.1a1.45 1.45 0 0 1 2.9 0v3.4"/><path d="M11.1 10.4V5.8a1.45 1.45 0 0 1 2.9 0v5.1"/><path d="M14 11.2V8.1a1.45 1.45 0 1 1 2.9 0v5.6c0 3.15-2.15 5.4-5.35 5.4h-1.2c-2.05 0-3.45-.75-4.45-2.15L4.4 14.7a1.35 1.35 0 0 1 2.15-1.62L8.2 15.1"/></svg></span>
+            </div>
+            <a class="card-body" href="#black-n-grey-hoodie">
+              <h2>Black n' Grey Hoodie</h2>
+              <p class="price">449 000 UZS</p>
+            </a>
+          </article>
+          <article class="card lineup-card">
+            <div class="card-media reveal-media" data-reveal data-product-href="#black-n-grey-pants" role="link" tabindex="0" aria-label="View Black n' Grey Sweatpants" draggable="false">
+              <img class="reveal-front" src="products/black-n-grey-pants-front.jpg" alt="Black n' Grey Sweatpants" draggable="false">
+              <img class="reveal-back" src="products/black-n-grey-pants-back.jpg" alt="" aria-hidden="true" draggable="false">
+              <span class="reveal-hint" data-reveal-hint role="img" aria-label="Hold to view back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 11.2V7.1a1.45 1.45 0 0 1 2.9 0v3.4"/><path d="M11.1 10.4V5.8a1.45 1.45 0 0 1 2.9 0v5.1"/><path d="M14 11.2V8.1a1.45 1.45 0 1 1 2.9 0v5.6c0 3.15-2.15 5.4-5.35 5.4h-1.2c-2.05 0-3.45-.75-4.45-2.15L4.4 14.7a1.35 1.35 0 0 1 2.15-1.62L8.2 15.1"/></svg></span>
+            </div>
+            <a class="card-body" href="#black-n-grey-pants">
+              <h2>Black n' Grey Sweatpants</h2>
+              <p class="price">449 000 UZS</p>
+            </a>
+          </article>
+        </div>
       </div>
-      <aside class="set-callout">
-        <p class="set-callout-kicker">Set offer</p>
-        <p>Buy the Black n' Grey Hoodie and Black n' Grey Sweatpants together for an automatic <strong>15% set discount</strong>.</p>
-      </aside>
-      <p class="policy-line">
-        <span>Free shipping across Uzbekistan · 7-day returns</span>
-        <button type="button" class="linkish" data-policy>Details</button>
-      </p>
+
+      <section class="membership-block reveal-on-scroll" id="membership">
+        <div class="studio-head">
+          <h2>Claim your X Pass.</h2>
+        </div>
+        <p class="membership-lede">Free X Pass · 50 000 UZS off your first piece</p>
+        <div class="membership-layout">
+          <div class="member-stage">
+            <div class="member-card-stack">
+            <div class="member-card-ghost" aria-hidden="true">
+              <span class="member-card-stripe"></span>
+            </div>
+            <div class="member-card" data-member-card>
+              <div class="member-card-sheen" aria-hidden="true"></div>
+              <span class="member-card-stripe" aria-hidden="true"></span>
+              <img class="member-card-bolt logo-light" src="brand/logo-mark.svg" alt="">
+              <img class="member-card-bolt logo-dark" src="brand/logo-mark-white.svg" alt="">
+              <div class="member-card-copy">
+                <p class="member-card-brand">VEEXOZ</p>
+                <p class="member-card-pass" data-member-id>X PASS</p>
+                <p class="member-card-motto">OFF SCRIPT</p>
+              </div>
+            </div>
+            </div>
+          </div>
+          <div class="membership-copy">
+            <button type="button" class="btn wide" data-claim-card>Claim my X Pass</button>
+          </div>
+        </div>
+      </section>
+
+      <a class="set-callout" href="#black-n-grey-set" data-shop-set>
+        <p class="set-callout-title">The Black n' Grey Set</p>
+        <p>Hoodie + Sweatpants · 15% off · 763 300 UZS</p>
+        <span class="set-callout-cta">Shop the set</span>
+      </a>
     </section>
 
     <section class="view" data-view="black-n-grey-hoodie" id="view-black-n-grey-hoodie" hidden></section>
     <section class="view" data-view="black-n-grey-pants" id="view-black-n-grey-pants" hidden></section>
+    <section class="view" data-view="black-n-grey-set" id="view-black-n-grey-set" hidden></section>
     <section class="view" data-view="cart" id="view-cart" hidden></section>
     <section class="view" data-view="favorites" id="view-favorites" hidden></section>
     <section class="view" data-view="history" id="view-history" hidden></section>
@@ -128,6 +218,7 @@
   <footer class="site-footer">
     <p>VEEXOZ</p>
     <div class="footer-meta">
+      <button type="button" class="footer-policy" data-claim-card>Claim X Pass</button>
       <button type="button" class="footer-policy" data-policy>Shipping & Returns</button>
       <button type="button" class="footer-policy" data-faq>FAQ</button>
       <button type="button" class="footer-policy" data-about>About</button>
@@ -148,6 +239,8 @@
     </div>
   </footer>
 
+  <button class="float-promo" id="float-promo" type="button" hidden aria-label="Open X Pass promo">PROMO</button>
+
   <button class="float-cart" id="float-cart" type="button" aria-label="Cart, empty">
     <span class="float-cart-icon">
       <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -155,9 +248,11 @@
         <circle cx="10" cy="20" r="1.3"></circle>
         <circle cx="18" cy="20" r="1.3"></circle>
       </svg>
-      <span class="float-cart-badge" id="float-badge" hidden>0</span>
+      <span class="float-cart-badge" id="float-badge" aria-hidden="true">0</span>
     </span>
-    <span class="float-cart-total" id="float-total">0</span>
+    <span class="float-cart-total-wrap">
+      <span class="float-cart-total" id="float-total">0</span>
+    </span>
   </button>
 
   <dialog id="chart-dialog">
@@ -219,6 +314,47 @@
     <button type="button" class="btn wide" id="about-close">Close</button>
   </dialog>
 
+  <dialog id="member-dialog" class="member-dialog" aria-labelledby="member-title">
+    <button type="button" class="member-close" id="member-close" aria-label="Close">×</button>
+    <div class="member-stage member-stage-modal">
+      <div class="member-card-stack">
+      <div class="member-card-ghost" aria-hidden="true">
+        <span class="member-card-stripe"></span>
+      </div>
+      <div class="member-card" data-member-card>
+        <div class="member-card-sheen" aria-hidden="true"></div>
+        <span class="member-card-stripe" aria-hidden="true"></span>
+        <img class="member-card-bolt logo-light" src="brand/logo-mark.svg" alt="">
+        <img class="member-card-bolt logo-dark" src="brand/logo-mark-white.svg" alt="">
+        <div class="member-card-copy">
+          <p class="member-card-brand">VEEXOZ</p>
+          <p class="member-card-pass" data-member-id>X PASS</p>
+          <p class="member-card-motto">OFF SCRIPT</p>
+        </div>
+      </div>
+      </div>
+    </div>
+    <h2 id="member-title" tabindex="-1">Claim your X Pass.</h2>
+    <p class="member-lede">Free X Pass · 50 000 UZS off your first piece</p>
+    <form id="member-form" class="member-form" novalidate>
+      <label class="sr-only" for="member-firstname">First name</label>
+      <input id="member-firstname" name="firstname" autocomplete="given-name" placeholder="First name" required>
+      <label class="sr-only" for="member-contact">Email or Telegram @handle</label>
+      <input id="member-contact" name="contact" autocomplete="email" placeholder="Email address or Telegram @handle">
+      <label class="member-optin">
+        <input id="member-optin" type="checkbox">
+        <span>I agree to receive drop updates from VEEXOZ. Unsubscribe anytime.</span>
+      </label>
+      <p id="member-msg" class="err" role="alert"></p>
+      <button type="submit" class="btn wide" id="member-submit">CLAIM MY X PASS</button>
+    </form>
+    <div id="member-success" class="member-success" hidden>
+      <p class="status">Your VEEXOZ X Pass is claimed.</p>
+      <p class="muted" id="member-success-copy">Your pass ID and NEW50 welcome credit are ready. You can reopen this X Pass anytime from X Pass in the header.</p>
+    </div>
+    <button type="button" class="btn ghost wide member-dismiss" id="member-dismiss">Close</button>
+  </dialog>
+
   <dialog id="success-dialog" aria-labelledby="success-title">
     <div class="success-mark" aria-hidden="true">
       <svg viewBox="0 0 24 24">
@@ -233,6 +369,6 @@
     <button type="button" class="btn ghost wide" id="success-close">Continue shopping</button>
   </dialog>
 
-  <script src="js/app.js?v=10"></script>
+  <script src="js/app.js?v=27"></script>
 </body>
 </html>

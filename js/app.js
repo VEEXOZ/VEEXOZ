@@ -5,21 +5,32 @@ const PRICE = 449000;
 const SET_DISCOUNT_RATE = 0.15;
 const HOODIE_ID = "black-n-grey-hoodie";
 const PANTS_ID = "black-n-grey-pants";
+const SET_ID = "black-n-grey-set";
+const SET_PRICE = Math.round(PRICE * 2 * (1 - SET_DISCOUNT_RATE));
 const SIZES = ["S", "M", "L", "XL", "XXL"];
 const STORAGE = {
   cart: "veexoz.cart",
   favorites: "veexoz.favorites",
   history: "veexoz.history",
+  member: "veexoz.member",
+  memberPrompt: "veexoz.memberPrompt",
 };
 
-// No active promo codes yet. Add future codes with this shape:
+const FINE_POINTER = window.matchMedia("(hover: hover) and (pointer: fine)");
+const REDUCE_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+// Add future codes with this shape:
 //   SAVE10: { type: "percent", value: 10 }
 //   FLAT50K: { type: "fixed", value: 50000 }
-const PROMO_CODES = {};
+const PROMO_CODES = {
+  NEW50: { type: "fixed", value: 50000 },
+};
 
+const WELCOME_PROMO = "NEW50";
 const PRODUCT_ID_ALIASES = {
   hoodie: "black-n-grey-hoodie",
   pants: "black-n-grey-pants",
+  set: "black-n-grey-set",
   "colorblock-hoodie": "black-n-grey-hoodie",
   "colorblock-sweatpants": "black-n-grey-pants",
 };
@@ -30,7 +41,7 @@ const PRODUCTS = {
     name: "Black n' Grey Hoodie",
     price: PRICE,
     description:
-      "Oversized Black n' Grey hoodie with a kangaroo pocket, ribbed cuffs and hem, and the VEEXOZ bolt on the chest.",
+      "Oversized Black n' Grey hoodie with a kangaroo pocket, ribbed cuffs and hem, the VEEXOZ bolt on the chest, and Off Script across the back.",
     fit: [
       "Heavyweight 420–460 GSM 3-thread loopback cotton fleece",
       "Boxy, drop-shoulder silhouette",
@@ -61,12 +72,12 @@ const PRODUCTS = {
     name: "Black n' Grey Sweatpants",
     price: PRICE,
     description:
-      "Wide-leg Black n' Grey sweatpants with a drawstring waist and the VEEXOZ bolt on the left hip. Cut to match the hoodie.",
+      "Wide-leg Black n' Grey sweatpants with a drawstring waist, two back welt pockets, and the VEEXOZ bolt on the left hip. Cut to match the hoodie.",
     fit: [
       "Heavyweight 420–460 GSM 3-thread loopback cotton fleece",
       "Baggy wide-leg straight cut with open hem",
       "Thick elastic drawstring waistband",
-      "Deep side pockets",
+      "Deep side pockets and two back welt pockets",
       "True to size for a relaxed wide-leg stack over sneakers",
     ],
     images: [
@@ -84,6 +95,26 @@ const PRODUCTS = {
         ["XXL", "90–104", "79", "111"],
       ],
     },
+  },
+  "black-n-grey-set": {
+    id: "black-n-grey-set",
+    name: "Black n' Grey Set",
+    price: SET_PRICE,
+    description:
+      "The Black n' Grey Hoodie and Black n' Grey Sweatpants together. One size adds both pieces, with the automatic 15% set discount.",
+    fit: [
+      "Hoodie: oversized boxy fit, kangaroo pocket, ribbed cuffs and hem, Off Script across the back",
+      "Sweatpants: wide-leg cut, drawstring waist, two back welt pockets, VEEXOZ bolt on the left hip",
+      "Heavyweight 420–460 GSM 3-thread loopback cotton fleece on both pieces",
+      "True to size for an oversized streetwear fit",
+    ],
+    images: [
+      { src: "products/black-n-grey-hoodie-front.jpg", alt: "Black n' Grey Hoodie front view", label: "Hoodie front" },
+      { src: "products/black-n-grey-hoodie-back.jpg", alt: "Black n' Grey Hoodie back view", label: "Hoodie back" },
+      { src: "products/black-n-grey-hoodie-cuff.jpg", alt: "Black n' Grey Hoodie ribbed cuff with woven VEEXOZ tag", label: "Cuff tag" },
+      { src: "products/black-n-grey-pants-front.jpg", alt: "Black n' Grey Sweatpants front view", label: "Sweatpants front" },
+      { src: "products/black-n-grey-pants-back.jpg", alt: "Black n' Grey Sweatpants back view", label: "Sweatpants back" },
+    ],
   },
 };
 
@@ -224,11 +255,13 @@ const state = {
   productUi: {
     "black-n-grey-hoodie": { size: "", qty: 1, slide: 0 },
     "black-n-grey-pants": { size: "", qty: 1, slide: 0 },
+    "black-n-grey-set": { size: "", qty: 1, slide: 0 },
   },
   promo: {
     input: "",
     applied: "",
     error: "",
+    skipWelcome: false,
   },
   checkoutDraft: {
     name: "",
@@ -361,6 +394,7 @@ function route() {
     home: "VEEXOZ | VXZ",
     "black-n-grey-hoodie": "Black n' Grey Hoodie | VEEXOZ",
     "black-n-grey-pants": "Black n' Grey Sweatpants | VEEXOZ",
+    "black-n-grey-set": "Black n' Grey Set | VEEXOZ",
     history: "Purchase History | VEEXOZ",
     favorites: "Favorites | VEEXOZ",
     cart: "Cart | VEEXOZ",
@@ -370,6 +404,11 @@ function route() {
   setMenu(false);
   window.scrollTo(0, 0);
   render();
+}
+
+function shopTheSet(event) {
+  event?.preventDefault();
+  location.hash = `#${SET_ID}`;
 }
 
 function isFavorite(id) {
@@ -423,13 +462,24 @@ function removeCartItem(index) {
   render();
 }
 
+function maybeApplyWelcomeCredit() {
+  if (!state.cart.length) return;
+  if (state.promo.applied || state.promo.error || state.promo.skipWelcome) return;
+  const member = currentMember();
+  if (!member || member.creditUsed) return;
+  state.promo.applied = WELCOME_PROMO;
+  if (!state.promo.input) state.promo.input = WELCOME_PROMO;
+}
+
 function renderCartChrome() {
+  maybeApplyWelcomeCredit();
   const count = cartCount(state.cart);
   const pricing = cartPricing(state.cart);
   const badge = $("#float-badge");
   const totalEl = $("#float-total");
   badge.textContent = String(count);
-  badge.hidden = count === 0;
+  badge.classList.toggle("is-on", count > 0);
+  badge.setAttribute("aria-hidden", String(count === 0));
   totalEl.textContent = formatAmount(pricing.total);
   $("#float-cart").setAttribute(
     "aria-label",
@@ -439,10 +489,11 @@ function renderCartChrome() {
 
 function setCalloutMarkup() {
   return `
-    <aside class="set-callout">
-      <p class="set-callout-kicker">Set offer</p>
-      <p>Buy the Black n' Grey Hoodie and Black n' Grey Sweatpants together for an automatic <strong>15% set discount</strong>.</p>
-    </aside>
+    <a class="set-callout" href="#black-n-grey-set" data-shop-set>
+      <p class="set-callout-title">The Black n' Grey Set</p>
+      <p>Hoodie + Sweatpants · 15% off · 763 300 UZS</p>
+      <span class="set-callout-cta">Shop the set</span>
+    </a>
   `;
 }
 
@@ -528,6 +579,9 @@ function applyPromoCode() {
 
 function removePromoCode() {
   captureCheckoutDraft();
+  if (normalizePromoCode(state.promo.applied) === WELCOME_PROMO) {
+    state.promo.skipWelcome = true;
+  }
   state.promo.applied = "";
   state.promo.error = "";
   state.promo.input = "";
@@ -578,6 +632,25 @@ function promoMarkup() {
   `;
 }
 
+function backImage(product) {
+  return product.images.find((image) => image.label === "Back") || product.images[1] || product.images[0];
+}
+
+const REVEAL_HINT_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 11.2V7.1a1.45 1.45 0 0 1 2.9 0v3.4"/><path d="M11.1 10.4V5.8a1.45 1.45 0 0 1 2.9 0v5.1"/><path d="M14 11.2V8.1a1.45 1.45 0 1 1 2.9 0v5.6c0 3.15-2.15 5.4-5.35 5.4h-1.2c-2.05 0-3.45-.75-4.45-2.15L4.4 14.7a1.35 1.35 0 0 1 2.15-1.62L8.2 15.1"/></svg>`;
+
+function revealHintLabel(active) {
+  if (active) return "Showing back view";
+  return FINE_POINTER.matches ? "Hover to view back" : "Hold to view back";
+}
+
+function syncRevealHint(hint, active) {
+  if (!hint) return;
+  hint.setAttribute("role", "img");
+  hint.setAttribute("aria-label", revealHintLabel(active));
+  hint.classList.toggle("is-active", Boolean(active));
+  if (!hint.querySelector("svg")) hint.innerHTML = REVEAL_HINT_ICON;
+}
+
 function galleryMarkup(product) {
   const slides = product.images
     .map(
@@ -591,9 +664,12 @@ function galleryMarkup(product) {
         `<button type="button" data-dot="${i}" aria-label="${image.label}" aria-current="${i === 0}"></button>`
     )
     .join("");
+  const back = backImage(product);
   return `
-    <div class="gallery" data-gallery="${product.id}">
+    <div class="gallery reveal-media" data-gallery="${product.id}" data-reveal data-reveal-mode="gallery" draggable="false">
       <div class="gallery-track">${slides}</div>
+      <img class="gallery-back-reveal" src="${back.src}" alt="${back.alt}" draggable="false">
+      <span class="reveal-hint" data-reveal-hint role="img" aria-label="${revealHintLabel(false)}">${REVEAL_HINT_ICON}</span>
       <button type="button" class="gallery-nav prev" data-dir="-1" aria-label="Previous photo">‹</button>
       <button type="button" class="gallery-nav next" data-dir="1" aria-label="Next photo">›</button>
       <div class="dots">${dots}</div>
@@ -611,7 +687,6 @@ function renderProduct(productId) {
     <div class="product-layout">
       ${galleryMarkup(product)}
       <div class="product-info">
-        <p class="kicker">VXZ</p>
         <h1>${product.name}</h1>
         <p class="price">${formatUZS(product.price)}</p>
         ${setCalloutMarkup()}
@@ -645,6 +720,7 @@ function renderProduct(productId) {
   `;
   bindProduct(productId);
   setSlide(productId, ui.slide, false);
+  bindReveal($(`[data-gallery="${productId}"]`));
 }
 
 function bindProduct(productId) {
@@ -708,11 +784,19 @@ function setSlide(productId, index, animate = true) {
   const gallery = $(`[data-gallery="${productId}"]`);
   if (!gallery) return;
   const track = $(".gallery-track", gallery);
-  track.style.transition = animate ? "transform 0.28s ease" : "none";
+  track.style.transition = animate ? "transform 0.28s ease, opacity 0.28s ease" : "none";
   track.style.transform = `translateX(-${ui.slide * 100}%)`;
   $$("[data-dot]", gallery).forEach((dot, i) => {
     dot.setAttribute("aria-current", String(i === ui.slide));
   });
+  const hint = $("[data-reveal-hint]", gallery);
+  if (ui.slide !== 0) {
+    gallery.classList.remove("is-back");
+    if (hint) hint.hidden = true;
+  } else if (hint) {
+    hint.hidden = false;
+    syncRevealHint(hint, gallery.classList.contains("is-back"));
+  }
 }
 
 function bindGallery(productId) {
@@ -778,6 +862,7 @@ function renderCart() {
   if (!state.cart.length) {
     state.promo.applied = "";
     state.promo.error = "";
+    state.promo.skipWelcome = false;
     root.innerHTML = `
       <div class="panel">
         <h1>Cart</h1>
@@ -791,6 +876,7 @@ function renderCart() {
   if (state.promo.applied && !lookupPromo(state.promo.applied)) {
     state.promo.applied = "";
   }
+  maybeApplyWelcomeCredit();
 
   const pricing = cartPricing(state.cart);
 
@@ -917,10 +1003,18 @@ async function submitPreorder(event) {
       total: pricing.total,
       order: payload.Order,
     });
+    if (pricing.promoCode === WELCOME_PROMO) {
+      const member = currentMember();
+      if (member) {
+        member.creditUsed = true;
+        save(STORAGE.member, member);
+      }
+    }
     state.cart = [];
     state.promo.applied = "";
     state.promo.input = "";
     state.promo.error = "";
+    state.promo.skipWelcome = false;
     state.checkoutDraft = { name: "", email: "", number: "" };
     persist();
     renderCartChrome();
@@ -1001,9 +1095,100 @@ function renderHistory() {
   `;
 }
 
+function addSetToCart() {
+  const size = state.productUi[SET_ID].size;
+  if (!size) return false;
+  for (const productId of [HOODIE_ID, PANTS_ID]) {
+    const product = PRODUCTS[productId];
+    const existing = state.cart.find((item) => item.id === productId && item.size === size);
+    if (existing) existing.qty = Math.min(10, existing.qty + 1);
+    else state.cart.push({ id: productId, name: product.name, size, qty: 1 });
+  }
+  persist();
+  renderCartChrome();
+  return true;
+}
+
+function renderSet() {
+  const product = PRODUCTS[SET_ID];
+  const ui = state.productUi[SET_ID];
+  const root = $(`#view-${SET_ID}`);
+  if (!root) return;
+  root.innerHTML = `
+    <a class="back" href="#home">← All products</a>
+    <div class="product-layout">
+      ${galleryMarkup(product)}
+      <div class="product-info">
+        <h1>${product.name}</h1>
+        <p class="price set-price"><s>${formatUZS(PRICE * 2)}</s> ${formatUZS(SET_PRICE)}</p>
+        <p class="set-discount-note">15% set discount</p>
+        ${policyLineMarkup()}
+        <p class="lede">${product.description}</p>
+        ${fitMarkup(product)}
+        <div class="section-label">
+          <h2>Size</h2>
+          <span class="chart-links">
+            <button type="button" class="linkish" data-chart="${HOODIE_ID}">Hoodie size chart</button>
+            <button type="button" class="linkish" data-chart="${PANTS_ID}">Sweatpants size chart</button>
+          </span>
+        </div>
+        <div class="sizes" role="group" aria-label="Set size">
+          ${SIZES.map(
+            (size) =>
+              `<button type="button" data-size="${size}" aria-pressed="${ui.size === size}">${size}</button>`
+          ).join("")}
+        </div>
+        <div class="actions" style="margin-top:18px">
+          <button type="button" class="btn" data-add-set>Add set to cart</button>
+        </div>
+        <button type="button" class="btn ghost wide" data-preorder-set style="margin-top:10px">Pre-order</button>
+        <p class="err" data-err="${SET_ID}" role="alert"></p>
+      </div>
+    </div>
+  `;
+
+  $$("[data-size]", root).forEach((btn) => {
+    btn.addEventListener("click", () => {
+      ui.size = btn.dataset.size;
+      $$("[data-size]", root).forEach((other) => {
+        other.setAttribute("aria-pressed", String(other === btn));
+      });
+      $(`[data-err="${SET_ID}"]`).textContent = "";
+    });
+  });
+  $("[data-add-set]", root).addEventListener("click", () => {
+    const err = $(`[data-err="${SET_ID}"]`);
+    if (!addSetToCart()) {
+      err.className = "err";
+      err.textContent = "Choose a size first.";
+      return;
+    }
+    err.className = "status";
+    err.textContent = "Set added to cart.";
+  });
+  $("[data-preorder-set]", root).addEventListener("click", () => {
+    const err = $(`[data-err="${SET_ID}"]`);
+    if (!ui.size) {
+      err.className = "err";
+      err.textContent = "Choose a size first.";
+      return;
+    }
+    addSetToCart();
+    location.hash = "#cart";
+    openCheckout();
+  });
+  $$("[data-chart]", root).forEach((btn) => {
+    btn.addEventListener("click", () => openChart(btn.dataset.chart));
+  });
+  bindGallery(SET_ID);
+  setSlide(SET_ID, ui.slide, false);
+  bindReveal($(`[data-gallery="${SET_ID}"]`));
+}
+
 function render() {
   renderProduct("black-n-grey-hoodie");
   renderProduct("black-n-grey-pants");
+  renderSet();
   renderCart();
   renderFavorites();
   renderHistory();
@@ -1022,6 +1207,409 @@ function syncThemeToggle() {
   btn.setAttribute("aria-label", dark ? "Switch to Light Side" : "Switch to Dark Side");
   const label = $(".theme-toggle-label", btn);
   if (label) label.textContent = dark ? "Dark" : "Light";
+}
+
+function setReveal(el, on) {
+  if (!el) return;
+  if (el.dataset.revealMode === "gallery") {
+    const productId = el.dataset.gallery;
+    if (on && state.productUi[productId]?.slide !== 0) on = false;
+  }
+  el.classList.toggle("is-back", on);
+  const hint = $("[data-reveal-hint]", el);
+  if (hint && !hint.hidden) syncRevealHint(hint, on);
+  const back = $(".reveal-back, .gallery-back-reveal", el);
+  if (back) back.setAttribute("aria-hidden", String(!on));
+}
+
+function bindReveal(el) {
+  if (!el || el.dataset.revealBound === "1") return;
+  el.dataset.revealBound = "1";
+  el.setAttribute("draggable", "false");
+  const hint = $("[data-reveal-hint]", el);
+  if (hint) syncRevealHint(hint, false);
+  const href = el.dataset.productHref || "";
+
+  const HOLD_MS = 250;
+  const TAP_SLOP = 18;
+
+  let holdTimer = 0;
+  let startX = 0;
+  let startY = 0;
+  let holding = false;
+  let revealed = false;
+  let moved = false;
+  let suppressClick = false;
+  let gestureSettled = false;
+  let trackingTouch = false;
+
+  const canReveal = () => {
+    if (el.dataset.revealMode === "gallery") {
+      return state.productUi[el.dataset.gallery]?.slide === 0;
+    }
+    return true;
+  };
+
+  const clearHold = () => {
+    holding = false;
+    clearTimeout(holdTimer);
+  };
+
+  const armSuppressClick = () => {
+    suppressClick = true;
+    window.setTimeout(() => {
+      suppressClick = false;
+    }, 450);
+  };
+
+  const startHold = (x, y) => {
+    startX = x;
+    startY = y;
+    holding = true;
+    revealed = false;
+    moved = false;
+    gestureSettled = false;
+    clearTimeout(holdTimer);
+    if (!canReveal()) return;
+    holdTimer = window.setTimeout(() => {
+      if (!holding || moved) return;
+      revealed = true;
+      setReveal(el, true);
+    }, HOLD_MS);
+  };
+
+  const trackMove = (x, y) => {
+    if (!holding || moved) return;
+    if (Math.hypot(x - startX, y - startY) > TAP_SLOP) {
+      moved = true;
+      clearHold();
+      if (revealed) setReveal(el, false);
+      revealed = false;
+    }
+  };
+
+  const releaseReveal = () => {
+    const wasRevealed = revealed;
+    clearHold();
+    if (wasRevealed) {
+      setReveal(el, false);
+      revealed = false;
+    }
+    return wasRevealed;
+  };
+
+  const settleTouchGesture = (allowNavigate) => {
+    if (gestureSettled) return;
+    gestureSettled = true;
+    trackingTouch = false;
+    const wasRevealed = releaseReveal();
+    if (wasRevealed || moved || !allowNavigate) {
+      if (wasRevealed || moved) armSuppressClick();
+      return;
+    }
+    if (!href) return;
+    location.hash = href;
+    armSuppressClick();
+  };
+
+  el.addEventListener(
+    "touchstart",
+    (event) => {
+      const touch = event.changedTouches[0];
+      if (!touch) return;
+      trackingTouch = true;
+      startHold(touch.clientX, touch.clientY);
+    },
+    { passive: true }
+  );
+  el.addEventListener(
+    "touchmove",
+    (event) => {
+      const touch = event.changedTouches[0];
+      if (!touch) return;
+      trackMove(touch.clientX, touch.clientY);
+    },
+    { passive: true }
+  );
+  el.addEventListener(
+    "touchend",
+    () => {
+      settleTouchGesture(true);
+    },
+    { passive: true }
+  );
+  el.addEventListener(
+    "touchcancel",
+    () => {
+      settleTouchGesture(false);
+    },
+    { passive: true }
+  );
+
+  el.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "mouse" && FINE_POINTER.matches) return;
+    if (trackingTouch || holding) return;
+    startHold(event.clientX, event.clientY);
+  });
+  el.addEventListener("pointermove", (event) => {
+    if (trackingTouch) return;
+    trackMove(event.clientX, event.clientY);
+  });
+  el.addEventListener("pointerup", (event) => {
+    if (event.pointerType === "mouse" && FINE_POINTER.matches) return;
+    if (trackingTouch || gestureSettled) return;
+    settleTouchGesture(true);
+  });
+  el.addEventListener("pointercancel", () => {
+    if (trackingTouch || gestureSettled) return;
+    settleTouchGesture(false);
+  });
+  el.addEventListener("contextmenu", (event) => event.preventDefault());
+  el.addEventListener("dragstart", (event) => event.preventDefault());
+  el.addEventListener("click", (event) => {
+    if (!href) return;
+    event.preventDefault();
+    if (suppressClick || moved || revealed) return;
+    location.hash = href;
+  });
+  el.addEventListener("keydown", (event) => {
+    if (!href) return;
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    location.hash = href;
+  });
+
+  if (FINE_POINTER.matches) {
+    el.addEventListener("mouseenter", () => {
+      if (canReveal()) setReveal(el, true);
+    });
+    el.addEventListener("mouseleave", () => setReveal(el, false));
+  }
+}
+
+function bindAllReveals(root = document) {
+  $$("[data-reveal]", root).forEach((el) => bindReveal(el));
+}
+
+function cleanFirstName(value) {
+  const first = String(value || "")
+    .trim()
+    .split(/\s+/)[0] || "";
+  const letters = first.replace(/[^\p{L}'’-]/gu, "");
+  if (!letters) return "";
+  return letters.charAt(0).toUpperCase() + letters.slice(1).toLowerCase();
+}
+
+function formatMemberId(id) {
+  const raw = String(id ?? "").trim();
+  if (!raw) return "X PASS";
+  if (/^X\s*-\s*.+/i.test(raw)) {
+    const name = cleanFirstName(raw.replace(/^X\s*-\s*/i, ""));
+    return name ? `X - ${name}` : "X PASS";
+  }
+  const name = cleanFirstName(raw);
+  return name ? `X - ${name}` : "X PASS";
+}
+
+function memberPassLabel(member) {
+  if (!member) return "X PASS";
+  if (member.firstName) return formatMemberId(member.firstName);
+  return formatMemberId(member.id);
+}
+
+function currentMember() {
+  const member = load(STORAGE.member, null);
+  return member && member.id ? member : null;
+}
+
+function memberSuccessCopy(member) {
+  const passId = memberPassLabel(member);
+  if (member.creditUsed) {
+    return `${passId}. Your NEW50 welcome credit has already been used.`;
+  }
+  return `${passId}. Use code NEW50 for 50 000 UZS off your first piece.`;
+}
+
+function syncMemberUi() {
+  const member = currentMember();
+  $$("[data-member-id]").forEach((el) => {
+    el.textContent = memberPassLabel(member);
+  });
+  const form = $("#member-form");
+  const success = $("#member-success");
+  const copy = $("#member-success-copy");
+  if (copy && member) copy.textContent = memberSuccessCopy(member);
+  if (!form || !success) return;
+  form.hidden = Boolean(member);
+  success.hidden = !member;
+  syncPromoPill();
+}
+
+function memberPromptSeen() {
+  return load(STORAGE.memberPrompt, "") === "seen";
+}
+
+function syncPromoPill() {
+  const pill = $("#float-promo");
+  if (!pill) return;
+  const dialogOpen = Boolean($("#member-dialog")?.open);
+  const show = memberPromptSeen() && !currentMember() && !dialogOpen;
+  pill.hidden = !show;
+  pill.setAttribute("aria-hidden", String(!show));
+  if (!show) {
+    pill.classList.remove("is-on");
+    return;
+  }
+  requestAnimationFrame(() => {
+    if (!pill.hidden) pill.classList.add("is-on");
+  });
+}
+
+function markMemberPromptSeen() {
+  save(STORAGE.memberPrompt, "seen");
+  syncPromoPill();
+}
+
+function openMemberCard() {
+  setMenu(false);
+  syncMemberUi();
+  const dialog = $("#member-dialog");
+  if (!dialog) return;
+  dialog.showModal();
+  dialog.scrollTop = 0;
+  syncPromoPill();
+  $("#member-title")?.focus();
+}
+
+function closeMemberCard() {
+  markMemberPromptSeen();
+  $("#member-dialog")?.close();
+  syncPromoPill();
+}
+
+async function claimMember(event) {
+  event.preventDefault();
+  const firstName = cleanFirstName($("#member-firstname")?.value);
+  const contact = $("#member-contact").value.trim();
+  const optin = $("#member-optin").checked;
+  const msg = $("#member-msg");
+  const submit = $("#member-submit");
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact);
+  const telegramOk = /^@[A-Za-z0-9_]{5,32}$/.test(contact);
+  if (!firstName) {
+    msg.className = "err";
+    msg.textContent = "Enter your first name.";
+    return;
+  }
+  if (!emailOk && !telegramOk) {
+    msg.className = "err";
+    msg.textContent = "Enter a valid email or Telegram @handle.";
+    return;
+  }
+  if (!optin) {
+    msg.className = "err";
+    msg.textContent = "Please agree to receive drop updates.";
+    return;
+  }
+
+  const memberCode = `X - ${firstName}`;
+  const payload = {
+    type: "member_signup",
+    _subject: "VEEXOZ X Pass signup",
+    Name: firstName,
+    Email: "",
+    Number: contact,
+    Contact: contact,
+    MemberId: memberCode,
+    Order: `X Pass Signup (${memberCode}) — ${contact} — Promo: NEW50`,
+    Total: "0 UZS",
+  };
+
+  if (submit) {
+    submit.disabled = true;
+    submit.textContent = "Claiming…";
+  }
+  msg.className = "status";
+  msg.textContent = "Claiming…";
+
+  try {
+    const response = await fetch(ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload),
+    });
+    const data = await response.json();
+    if (String(data.success) !== "true") throw new Error("claim failed");
+
+    save(STORAGE.member, {
+      id: memberCode,
+      passId: memberCode,
+      firstName,
+      memberNumber: null,
+      contact,
+      claimedAt: new Date().toISOString(),
+      creditUsed: false,
+    });
+    markMemberPromptSeen();
+    msg.textContent = "";
+    syncMemberUi();
+    renderCart();
+    renderCartChrome();
+  } catch {
+    msg.className = "err";
+    msg.textContent = "Could not claim your X Pass. Please try again.";
+  } finally {
+    if (submit) {
+      submit.disabled = false;
+      submit.textContent = "CLAIM MY X PASS";
+    }
+  }
+}
+
+function bindScrollReveal() {
+  const nodes = $$(".reveal-on-scroll");
+  if (!nodes.length) return;
+  if (!("IntersectionObserver" in window) || REDUCE_MOTION.matches) {
+    nodes.forEach((node) => node.classList.add("is-in"));
+    return;
+  }
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-in");
+        observer.unobserve(entry.target);
+      });
+    },
+    { threshold: 0.16, rootMargin: "0px 0px -8% 0px" }
+  );
+  nodes.forEach((node) => observer.observe(node));
+}
+
+function maybeAutoOpenMember() {
+  if (currentMember()) return;
+  if (load(STORAGE.memberPrompt, "") === "seen") return;
+  window.setTimeout(() => {
+    if (currentMember() || document.querySelector("dialog[open]")) return;
+    openMemberCard();
+    markMemberPromptSeen();
+  }, 2400);
+}
+
+function bindStudio() {
+  bindAllReveals();
+  bindScrollReveal();
+  syncMemberUi();
+  $("#member-form")?.addEventListener("submit", claimMember);
+  $("#member-close")?.addEventListener("click", closeMemberCard);
+  $("#member-dismiss")?.addEventListener("click", closeMemberCard);
+  $("#member-dialog")?.addEventListener("close", () => {
+    markMemberPromptSeen();
+    syncPromoPill();
+  });
+  $("#float-promo")?.addEventListener("click", openMemberCard);
+  syncPromoPill();
+  maybeAutoOpenMember();
 }
 
 function bindChrome() {
@@ -1064,6 +1652,15 @@ function bindChrome() {
     if (event.target.closest("[data-about]")) {
       event.preventDefault();
       openAbout();
+      return;
+    }
+    if (event.target.closest("[data-claim-card]")) {
+      event.preventDefault();
+      openMemberCard();
+      return;
+    }
+    if (event.target.closest("[data-shop-set]")) {
+      shopTheSet(event);
     }
   });
   syncChromeHeight();
@@ -1081,17 +1678,18 @@ function bindChrome() {
   window.addEventListener(
     "scroll",
     () => {
-      $("#float-cart").classList.add("is-compact");
+      const cart = $("#float-cart");
+      if (!cart.classList.contains("is-compact")) cart.classList.add("is-compact");
       clearTimeout(state.scrollTimer);
       state.scrollTimer = setTimeout(() => {
-        $("#float-cart").classList.remove("is-compact");
-      }, 280);
+        cart.classList.remove("is-compact");
+      }, 460);
     },
     { passive: true }
   );
   document.addEventListener("keydown", (event) => {
     const routeName = currentRoute();
-    if (routeName !== "black-n-grey-hoodie" && routeName !== "black-n-grey-pants") return;
+    if (routeName !== "black-n-grey-hoodie" && routeName !== "black-n-grey-pants" && routeName !== "black-n-grey-set") return;
     if (event.key === "ArrowRight") setSlide(routeName, state.productUi[routeName].slide + 1);
     if (event.key === "ArrowLeft") setSlide(routeName, state.productUi[routeName].slide - 1);
   });
@@ -1111,7 +1709,9 @@ window.VEEXOZ = {
   ENDPOINT,
   getState: () => state,
   getTheme: currentTheme,
+  currentMember,
 };
 
 bindChrome();
+bindStudio();
 route();
