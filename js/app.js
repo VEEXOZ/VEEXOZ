@@ -27,8 +27,6 @@ const PROMO_CODES = {
 };
 
 const WELCOME_PROMO = "NEW50";
-const PASS_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-
 const PRODUCT_ID_ALIASES = {
   hoodie: "black-n-grey-hoodie",
   pants: "black-n-grey-pants",
@@ -1393,24 +1391,30 @@ function bindAllReveals(root = document) {
   $$("[data-reveal]", root).forEach((el) => bindReveal(el));
 }
 
+function cleanFirstName(value) {
+  const first = String(value || "")
+    .trim()
+    .split(/\s+/)[0] || "";
+  const letters = first.replace(/[^\p{L}'’-]/gu, "");
+  if (!letters) return "";
+  return letters.charAt(0).toUpperCase() + letters.slice(1).toLowerCase();
+}
+
 function formatMemberId(id) {
   const raw = String(id ?? "").trim();
   if (!raw) return "X PASS";
-  if (/^X-[A-Z0-9]{4}$/i.test(raw)) return raw.toUpperCase();
-  if (/^P1-[A-Z0-9]{4}$/i.test(raw)) return raw.toUpperCase();
-  if (/^No\.\s*\d+$/i.test(raw)) {
-    return `No. ${raw.replace(/^No\.\s*/i, "").padStart(4, "0")}`;
+  if (/^X\s*-\s*.+/i.test(raw)) {
+    const name = cleanFirstName(raw.replace(/^X\s*-\s*/i, ""));
+    return name ? `X - ${name}` : "X PASS";
   }
-  if (/^\d+$/.test(raw)) return `No. ${raw.padStart(4, "0")}`;
-  return raw;
+  const name = cleanFirstName(raw);
+  return name ? `X - ${name}` : "X PASS";
 }
 
-function generatePassId() {
-  const bytes = new Uint8Array(4);
-  crypto.getRandomValues(bytes);
-  let code = "";
-  for (const byte of bytes) code += PASS_ALPHABET[byte % PASS_ALPHABET.length];
-  return `X-${code}`;
+function memberPassLabel(member) {
+  if (!member) return "X PASS";
+  if (member.firstName) return formatMemberId(member.firstName);
+  return formatMemberId(member.id);
 }
 
 function currentMember() {
@@ -1419,17 +1423,17 @@ function currentMember() {
 }
 
 function memberSuccessCopy(member) {
-  const passId = formatMemberId(member.id);
+  const passId = memberPassLabel(member);
   if (member.creditUsed) {
-    return `Pass ID: ${passId}. Your NEW50 welcome credit has already been used.`;
+    return `${passId}. Your NEW50 welcome credit has already been used.`;
   }
-  return `Pass ID: ${passId}. Use code NEW50 for 50 000 UZS off your first piece.`;
+  return `${passId}. Use code NEW50 for 50 000 UZS off your first piece.`;
 }
 
 function syncMemberUi() {
   const member = currentMember();
   $$("[data-member-id]").forEach((el) => {
-    el.textContent = member ? formatMemberId(member.id) : "X PASS";
+    el.textContent = memberPassLabel(member);
   });
   const form = $("#member-form");
   const success = $("#member-success");
@@ -1485,12 +1489,18 @@ function closeMemberCard() {
 
 async function claimMember(event) {
   event.preventDefault();
+  const firstName = cleanFirstName($("#member-firstname")?.value);
   const contact = $("#member-contact").value.trim();
   const optin = $("#member-optin").checked;
   const msg = $("#member-msg");
   const submit = $("#member-submit");
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact);
   const telegramOk = /^@[A-Za-z0-9_]{5,32}$/.test(contact);
+  if (!firstName) {
+    msg.className = "err";
+    msg.textContent = "Enter your first name.";
+    return;
+  }
   if (!emailOk && !telegramOk) {
     msg.className = "err";
     msg.textContent = "Enter a valid email or Telegram @handle.";
@@ -1502,16 +1512,16 @@ async function claimMember(event) {
     return;
   }
 
-  const memberCode = generatePassId();
+  const memberCode = `X - ${firstName}`;
   const payload = {
     type: "member_signup",
     _subject: "VEEXOZ X Pass signup",
-    Name: "X Pass Signup",
+    Name: firstName,
     Email: "",
     Number: contact,
     Contact: contact,
     MemberId: memberCode,
-    Order: `X Pass Signup (${memberCode}) — ${contact} — Welcome credit: NEW50`,
+    Order: `X Pass Signup (${memberCode}) — ${contact} — Promo: NEW50`,
     Total: "0 UZS",
   };
 
@@ -1531,15 +1541,11 @@ async function claimMember(event) {
     const data = await response.json();
     if (String(data.success) !== "true") throw new Error("claim failed");
 
-    let displayId = memberCode;
-    if (data.memberNumber != null && String(data.memberNumber).trim() !== "") {
-      displayId = formatMemberId(data.memberNumber);
-    }
-
     save(STORAGE.member, {
-      id: displayId,
+      id: memberCode,
       passId: memberCode,
-      memberNumber: data.memberNumber ?? null,
+      firstName,
+      memberNumber: null,
       contact,
       claimedAt: new Date().toISOString(),
       creditUsed: false,

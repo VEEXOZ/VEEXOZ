@@ -2062,12 +2062,12 @@ body:has(#member-dialog[open]) .float-promo {
 
 .member-card-bolt {
   position: absolute;
-  left: 7%;
-  top: 48%;
+  left: 37%;
+  top: 50%;
   z-index: 4;
-  width: 50%;
+  width: 44%;
   height: auto;
-  transform: translateY(-62%);
+  transform: translate(-50%, -52%);
   object-fit: contain;
 }
 
@@ -2103,7 +2103,11 @@ body:has(#member-dialog[open]) .float-promo {
 }
 
 .member-card-pass {
+  right: 0;
   bottom: 16px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .member-card-motto {
@@ -2245,11 +2249,6 @@ body:has(#member-dialog[open]) .float-promo {
   width: min(100%, 292px);
 }
 
-.member-stage-modal .member-card-bolt {
-  top: 38%;
-  width: 40%;
-}
-
 .member-dialog .perk-list {
   margin-bottom: 12px;
 }
@@ -2355,11 +2354,6 @@ body:has(#member-dialog[open]) .float-promo {
   .member-stage-modal .member-card,
   .member-stage-modal .member-card-ghost {
     width: min(100%, 268px);
-  }
-
-  .member-stage-modal .member-card-bolt {
-    top: 36%;
-    width: 38%;
   }
 
   .member-dialog .member-lede {
