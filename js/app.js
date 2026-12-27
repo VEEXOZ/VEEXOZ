@@ -41,12 +41,11 @@ const PRODUCTS = {
     name: "Black n' Grey Hoodie",
     price: PRICE,
     description:
-      "Oversized Black n' Grey hoodie with a kangaroo pocket, ribbed cuffs and hem, the VEEXOZ bolt on the chest, and Off Script across the back.",
+      "Heavyweight Black n' Grey hoodie in 420–460 GSM 3-thread loopback cotton fleece, cut with a boxy drop-shoulder silhouette.",
     fit: [
-      "Heavyweight 420–460 GSM 3-thread loopback cotton fleece",
+      "420–460 GSM 3-thread loopback cotton fleece",
       "Boxy, drop-shoulder silhouette",
-      "Structured double-layered no-drawstring hood",
-      "Heavyweight ribbed cuffs and hem",
+      "Structured double-layered no-drawstring hood, kangaroo pocket, ribbed cuffs and hem",
       "Woven VEEXOZ cuff tag",
       "True to size for an oversized streetwear fit",
     ],
@@ -72,12 +71,11 @@ const PRODUCTS = {
     name: "Black n' Grey Sweatpants",
     price: PRICE,
     description:
-      "Wide-leg Black n' Grey sweatpants with a drawstring waist, two back welt pockets, and the VEEXOZ bolt on the left hip. Cut to match the hoodie.",
+      "Wide-leg Black n' Grey sweatpants in 420–460 GSM 3-thread loopback cotton fleece, cut to match the hoodie.",
     fit: [
-      "Heavyweight 420–460 GSM 3-thread loopback cotton fleece",
-      "Baggy wide-leg straight cut with open hem",
-      "Thick elastic drawstring waistband",
-      "Deep side pockets and two back welt pockets",
+      "420–460 GSM 3-thread loopback cotton fleece",
+      "Baggy wide-leg silhouette with open hem",
+      "Drawstring waist, deep side pockets, and two back welt pockets",
       "True to size for a relaxed wide-leg stack over sneakers",
     ],
     images: [
@@ -101,11 +99,12 @@ const PRODUCTS = {
     name: "Black n' Grey Set",
     price: SET_PRICE,
     description:
-      "The Black n' Grey Hoodie and Black n' Grey Sweatpants together. One size adds both pieces, with the automatic 15% set discount.",
+      "The Black n' Grey Hoodie and Sweatpants together, both in 420–460 GSM 3-thread loopback cotton fleece. One size adds both pieces.",
     fit: [
-      "Hoodie: oversized boxy fit, kangaroo pocket, ribbed cuffs and hem, Off Script across the back",
-      "Sweatpants: wide-leg cut, drawstring waist, two back welt pockets, VEEXOZ bolt on the left hip",
-      "Heavyweight 420–460 GSM 3-thread loopback cotton fleece on both pieces",
+      "420–460 GSM 3-thread loopback cotton fleece on both pieces",
+      "Hoodie: boxy drop-shoulder silhouette, structured hood, kangaroo pocket, ribbed cuffs and hem",
+      "Woven VEEXOZ cuff tag on the hoodie",
+      "Sweatpants: wide-leg silhouette, drawstring waist, side pockets, two back welt pockets",
       "True to size for an oversized streetwear fit",
     ],
     images: [
@@ -257,6 +256,11 @@ const state = {
     "black-n-grey-pants": { size: "", qty: 1, slide: 0 },
     "black-n-grey-set": { size: "", qty: 1, slide: 0 },
   },
+  quickView: {
+    productId: "",
+    size: "",
+    slide: 0,
+  },
   promo: {
     input: "",
     applied: "",
@@ -374,6 +378,7 @@ function route() {
   if (routeName !== rawHash && PRODUCTS[routeName]) {
     history.replaceState(null, "", `#${routeName}`);
   }
+  closeQuickView();
   const views = $$("[data-view]");
   const known = views.some((view) => view.dataset.view === routeName);
   const active = known ? routeName : "home";
@@ -423,24 +428,30 @@ function toggleFavorite(id) {
   render();
 }
 
-function addToCart(productId) {
+function addToCartItem(productId, size, qty = 1) {
   productId = canonicalProductId(productId);
   const product = PRODUCTS[productId];
-  const ui = state.productUi[productId];
-  if (!ui.size) return false;
-  const existing = state.cart.find((item) => item.id === productId && item.size === ui.size);
-  if (existing) existing.qty = Math.min(10, existing.qty + ui.qty);
+  if (!product || !size) return false;
+  const existing = state.cart.find((item) => item.id === productId && item.size === size);
+  if (existing) existing.qty = Math.min(10, existing.qty + qty);
   else {
     state.cart.push({
       id: productId,
       name: product.name,
-      size: ui.size,
-      qty: ui.qty,
+      size,
+      qty,
     });
   }
   persist();
   renderCartChrome();
   return true;
+}
+
+function addToCart(productId) {
+  productId = canonicalProductId(productId);
+  const ui = state.productUi[productId];
+  if (!ui?.size) return false;
+  return addToCartItem(productId, ui.size, ui.qty);
 }
 
 function updateCartItem(index, delta) {
@@ -521,13 +532,44 @@ function openAbout() {
   showInfoDialog("#about-dialog", "#about-title");
 }
 
-function fitMarkup(product) {
+function productAccordionsMarkup(product) {
   return `
-    <section class="fit-block">
-      <h2>Material & Fit</h2>
-      <ul>
-        ${product.fit.map((item) => `<li>${item}</li>`).join("")}
-      </ul>
+    <div class="product-accordions">
+      <details class="product-accordion" open>
+        <summary>Product Details</summary>
+        <div class="product-accordion-body">
+          <p>${product.description}</p>
+          <ul>
+            ${product.fit.map((item) => `<li>${item}</li>`).join("")}
+          </ul>
+        </div>
+      </details>
+      <details class="product-accordion">
+        <summary>Shipping &amp; Returns</summary>
+        <div class="product-accordion-body">
+          <p>Free shipping anywhere in Uzbekistan. Return within 7 days of delivery if the item is unworn, unwashed, and in original condition for a full refund after inspection.</p>
+        </div>
+      </details>
+    </div>
+  `;
+}
+
+function completeLookMarkup(productId) {
+  const matchId = productId === HOODIE_ID ? PANTS_ID : productId === PANTS_ID ? HOODIE_ID : "";
+  if (!matchId) return "";
+  const match = PRODUCTS[matchId];
+  return `
+    <section class="complete-look">
+      <h2>Complete the Look</h2>
+      <button type="button" class="complete-look-card" data-quick-view="${matchId}">
+        <img src="${match.images[0].src}" alt="${match.name}">
+        <span class="complete-look-copy">
+          <strong>${match.name}</strong>
+          <span class="price">${formatUZS(match.price)}</span>
+          <span class="complete-look-save">Save 15% as a set</span>
+        </span>
+        <span class="complete-look-qv">Quick view</span>
+      </button>
     </section>
   `;
 }
@@ -690,9 +732,6 @@ function renderProduct(productId) {
         <h1>${product.name}</h1>
         <p class="price">${formatUZS(product.price)}</p>
         ${setCalloutMarkup()}
-        ${policyLineMarkup()}
-        <p class="lede">${product.description}</p>
-        ${fitMarkup(product)}
         <div class="section-label">
           <h2>Size</h2>
           <button type="button" class="linkish" data-chart="${productId}">Size chart</button>
@@ -715,6 +754,8 @@ function renderProduct(productId) {
         </div>
         <button type="button" class="btn ghost wide" data-preorder="${productId}" style="margin-top:10px">Pre-order</button>
         <p class="err" data-err="${productId}" role="alert"></p>
+        ${completeLookMarkup(productId)}
+        ${productAccordionsMarkup(product)}
       </div>
     </div>
   `;
@@ -771,6 +812,10 @@ function bindProduct(productId) {
 
   $(`[data-chart="${productId}"]`, root).addEventListener("click", () => {
     openChart(productId);
+  });
+
+  $$("[data-quick-view]", root).forEach((btn) => {
+    btn.addEventListener("click", () => openQuickView(btn.dataset.quickView));
   });
 
   bindGallery(productId);
@@ -841,10 +886,83 @@ function showInfoDialog(dialogSel, titleSel) {
   $(titleSel)?.focus();
 }
 
+function hoodieMeasureDiagram() {
+  return `
+    <figure class="measure-figure">
+      <svg class="measure-diagram" viewBox="0 0 360 268" role="img" aria-label="Hoodie measurement diagram for chest, length, and sleeve">
+        <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M138 54c12-28 72-28 84 0"/>
+          <path d="M138 54c-10 14-12 28-8 40"/>
+          <path d="M222 54c10 14 12 28 8 40"/>
+          <path d="M128 94h104v124H128z"/>
+          <path d="M128 94 64 118l14 34 50-20"/>
+          <path d="M232 94 296 118l-14 34-50-20"/>
+          <path d="M154 164h52v34h-52z"/>
+          <path d="M138 132h84"/>
+          <path d="M138 132l8-5M138 132l8 5"/>
+          <path d="M222 132l-8-5M222 132l-8 5"/>
+          <path d="M112 98v116"/>
+          <path d="M112 98l-5 8M112 98l5 8"/>
+          <path d="M112 214l-5-8M112 214l5-8"/>
+          <path d="M240 100 284 136"/>
+          <path d="M240 100l10 1M240 100l1 10"/>
+          <path d="M284 136l-10-1M284 136l-1-10"/>
+        </g>
+        <text x="180" y="124" text-anchor="middle">Chest</text>
+        <text x="78" y="162" text-anchor="middle">Length</text>
+        <text x="292" y="94" text-anchor="middle">Sleeve</text>
+      </svg>
+      <figcaption>Chest is full circumference around the chest. Length is collar seam to hem. Sleeve is shoulder seam to cuff.</figcaption>
+    </figure>
+  `;
+}
+
+function pantsMeasureDiagram() {
+  return `
+    <figure class="measure-figure">
+      <svg class="measure-diagram" viewBox="0 0 340 310" role="img" aria-label="Sweatpants measurement diagram for waist, inseam, and length">
+        <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M108 42h144v24H108z"/>
+          <path d="M108 66h144l14 210H214l-34-108-34 108H94z"/>
+          <path d="M180 66v102"/>
+          <path d="M168 50c0 10 8 16 12 16s12-6 12-16"/>
+          <path d="M116 54h128"/>
+          <path d="M116 54l8-5M116 54l8 5"/>
+          <path d="M244 54l-8-5M244 54l-8 5"/>
+          <path d="M180 172v96"/>
+          <path d="M180 172l-5 8M180 172l5 8"/>
+          <path d="M180 268l-5-8M180 268l5-8"/>
+          <path d="M84 66v210"/>
+          <path d="M84 66l-5 8M84 66l5 8"/>
+          <path d="M84 276l-5-8M84 276l5-8"/>
+        </g>
+        <text x="180" y="34" text-anchor="middle">Waist</text>
+        <text x="196" y="228">Inseam</text>
+        <text x="50" y="178" text-anchor="middle">Length</text>
+      </svg>
+      <figcaption>Waist is relaxed to stretched. Inseam is crotch seam to hem. Length is waistband to hem.</figcaption>
+    </figure>
+  `;
+}
+
+function measureDiagramMarkup(productId) {
+  return productId === PANTS_ID ? pantsMeasureDiagram() : hoodieMeasureDiagram();
+}
+
+function measureNote(productId) {
+  if (productId === PANTS_ID) {
+    return "Lay a favorite pair of sweatpants flat and compare waist, inseam, and length to this chart.";
+  }
+  return "Lay a favorite hoodie flat and compare chest, length, and sleeve to this chart.";
+}
+
 function openChart(productId) {
+  productId = canonicalProductId(productId);
   const chart = PRODUCTS[productId].chart;
   $("#chart-title").textContent = chart.title;
   $("#chart-body").innerHTML = `
+    ${measureDiagramMarkup(productId)}
+    <p class="measure-note">${measureNote(productId)}</p>
     <table class="size-table">
       <thead><tr>${chart.headers.map((h) => `<th>${h}</th>`).join("")}</tr></thead>
       <tbody>
@@ -854,6 +972,151 @@ function openChart(productId) {
     <p class="muted">Approximate garment measurements. Sizes run S–XXL.</p>
   `;
   showInfoDialog("#chart-dialog", "#chart-title");
+}
+
+function quickViewImages(product) {
+  const front = product.images.find((image) => image.label === "Front") || product.images[0];
+  const back = product.images.find((image) => image.label === "Back") || product.images[1];
+  return [front, back].filter((image, index, list) => image && list.indexOf(image) === index);
+}
+
+function setQuickViewSlide(index) {
+  const product = PRODUCTS[state.quickView.productId];
+  if (!product) return;
+  const images = quickViewImages(product);
+  const count = images.length || product.images.length;
+  state.quickView.slide = (index + count) % count;
+  const image = (images[state.quickView.slide] || product.images[state.quickView.slide]);
+  const img = $("#quick-view-image");
+  if (img && image) {
+    img.src = image.src;
+    img.alt = image.alt;
+  }
+  $$("[data-qv-dot]").forEach((dot, i) => {
+    dot.setAttribute("aria-current", String(i === state.quickView.slide));
+  });
+  const label = $("#quick-view-side");
+  if (label && image) label.textContent = image.label;
+}
+
+function renderQuickView() {
+  const product = PRODUCTS[state.quickView.productId];
+  const body = $("#quick-view-body");
+  if (!product || !body) return;
+  const images = quickViewImages(product);
+  const current = images[state.quickView.slide] || images[0] || product.images[0];
+  body.innerHTML = `
+    <div class="quick-view-layout">
+      <div class="quick-view-media">
+        <img id="quick-view-image" src="${current.src}" alt="${current.alt}">
+        <button type="button" class="gallery-nav prev" data-qv-dir="-1" aria-label="Previous photo">‹</button>
+        <button type="button" class="gallery-nav next" data-qv-dir="1" aria-label="Next photo">›</button>
+        <div class="quick-view-switch" role="group" aria-label="Photo">
+          ${images
+            .map(
+              (image, i) =>
+                `<button type="button" data-qv-dot="${i}" aria-current="${i === state.quickView.slide}">${image.label.replace("Hoodie ", "").replace("Sweatpants ", "")}</button>`
+            )
+            .join("")}
+        </div>
+        <p class="sr-only" id="quick-view-side">${current.label}</p>
+      </div>
+      <div class="quick-view-info">
+        <h2 id="quick-view-title" tabindex="-1">${product.name}</h2>
+        <p class="price">${formatUZS(product.price)}</p>
+        <p class="quick-view-discount">15% set discount applies automatically in cart</p>
+        <div class="section-label"><h2>Size</h2></div>
+        <div class="sizes" role="group" aria-label="Quick view size">
+          ${SIZES.map(
+            (size) =>
+              `<button type="button" data-qv-size="${size}" aria-pressed="${state.quickView.size === size}">${size}</button>`
+          ).join("")}
+        </div>
+        <button type="button" class="btn wide" id="quick-view-add" style="margin-top:16px">Add to cart</button>
+        <p class="err" id="quick-view-msg" role="alert"></p>
+        <a class="quick-view-full" href="#${product.id}">View full product page</a>
+      </div>
+    </div>
+  `;
+  bindQuickView();
+}
+
+function bindQuickView() {
+  const dialog = $("#quick-view-dialog");
+  $$("[data-qv-size]", dialog).forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.quickView.size = btn.dataset.qvSize;
+      $$("[data-qv-size]", dialog).forEach((other) => {
+        other.setAttribute("aria-pressed", String(other === btn));
+      });
+      const msg = $("#quick-view-msg");
+      if (msg) {
+        msg.className = "err";
+        msg.textContent = "";
+      }
+    });
+  });
+  $$("[data-qv-dir]", dialog).forEach((btn) => {
+    btn.addEventListener("click", () => setQuickViewSlide(state.quickView.slide + Number(btn.dataset.qvDir)));
+  });
+  $$("[data-qv-dot]", dialog).forEach((dot) => {
+    dot.addEventListener("click", () => setQuickViewSlide(Number(dot.dataset.qvDot)));
+  });
+  $("#quick-view-add")?.addEventListener("click", () => {
+    const msg = $("#quick-view-msg");
+    if (!addToCartItem(state.quickView.productId, state.quickView.size, 1)) {
+      if (msg) {
+        msg.className = "err";
+        msg.textContent = "Choose a size first.";
+      }
+      return;
+    }
+    if (msg) {
+      msg.className = "status";
+      msg.textContent = "Added to cart.";
+    }
+  });
+  $(".quick-view-full", dialog)?.addEventListener("click", () => {
+    dialog.close();
+  });
+
+  const media = $(".quick-view-media", dialog);
+  if (!media || media.dataset.swipeBound === "1") return;
+  media.dataset.swipeBound = "1";
+  let startX = 0;
+  let deltaX = 0;
+  media.addEventListener(
+    "touchstart",
+    (event) => {
+      startX = event.changedTouches[0].clientX;
+      deltaX = 0;
+    },
+    { passive: true }
+  );
+  media.addEventListener(
+    "touchmove",
+    (event) => {
+      deltaX = event.changedTouches[0].clientX - startX;
+    },
+    { passive: true }
+  );
+  media.addEventListener("touchend", () => {
+    if (Math.abs(deltaX) < 40) return;
+    setQuickViewSlide(state.quickView.slide + (deltaX < 0 ? 1 : -1));
+  });
+}
+
+function openQuickView(productId) {
+  productId = canonicalProductId(productId);
+  if (!PRODUCTS[productId] || productId === SET_ID) return;
+  state.quickView = { productId, size: "", slide: 0 };
+  renderQuickView();
+  showInfoDialog("#quick-view-dialog", "#quick-view-title");
+}
+
+function closeQuickView() {
+  const dialog = $("#quick-view-dialog");
+  if (dialog?.open) dialog.close();
 }
 
 function renderCart() {
@@ -1122,9 +1385,6 @@ function renderSet() {
         <h1>${product.name}</h1>
         <p class="price set-price"><s>${formatUZS(PRICE * 2)}</s> ${formatUZS(SET_PRICE)}</p>
         <p class="set-discount-note">15% set discount</p>
-        ${policyLineMarkup()}
-        <p class="lede">${product.description}</p>
-        ${fitMarkup(product)}
         <div class="section-label">
           <h2>Size</h2>
           <span class="chart-links">
@@ -1143,6 +1403,7 @@ function renderSet() {
         </div>
         <button type="button" class="btn ghost wide" data-preorder-set style="margin-top:10px">Pre-order</button>
         <p class="err" data-err="${SET_ID}" role="alert"></p>
+        ${productAccordionsMarkup(product)}
       </div>
     </div>
   `;
@@ -1653,6 +1914,7 @@ function bindChrome() {
     location.hash = "#cart";
   });
   $("#chart-close").addEventListener("click", () => $("#chart-dialog").close());
+  $("#quick-view-close")?.addEventListener("click", closeQuickView);
   $("#policy-close").addEventListener("click", () => $("#policy-dialog").close());
   $("#faq-close").addEventListener("click", () => $("#faq-dialog").close());
   $("#about-close").addEventListener("click", () => $("#about-dialog").close());
@@ -1706,6 +1968,13 @@ function bindChrome() {
     { passive: true }
   );
   document.addEventListener("keydown", (event) => {
+    if (document.querySelector("dialog[open]")) {
+      if ($("#quick-view-dialog")?.open) {
+        if (event.key === "ArrowRight") setQuickViewSlide(state.quickView.slide + 1);
+        if (event.key === "ArrowLeft") setQuickViewSlide(state.quickView.slide - 1);
+      }
+      return;
+    }
     const routeName = currentRoute();
     if (routeName !== "black-n-grey-hoodie" && routeName !== "black-n-grey-pants" && routeName !== "black-n-grey-set") return;
     if (event.key === "ArrowRight") setSlide(routeName, state.productUi[routeName].slide + 1);
