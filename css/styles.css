@@ -1311,20 +1311,86 @@ body:has(#member-dialog[open]) .float-promo {
   margin: 4px 0 10px;
 }
 
-.measure-diagram {
-  display: block;
-  width: min(100%, 340px);
-  height: auto;
+.measure-stage {
+  position: relative;
   margin: 0 auto 8px;
-  color: var(--dialog-fg);
 }
 
-.measure-diagram text {
-  fill: currentColor;
-  stroke: none;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+.measure-stage-hoodie {
+  width: min(100%, 340px);
+  aspect-ratio: 640 / 551;
+}
+
+.measure-stage-pants {
+  width: min(100%, 250px);
+  aspect-ratio: 399 / 640;
+}
+
+.measure-sketch,
+.measure-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.measure-sketch {
+  display: block;
+  object-fit: fill;
+}
+
+.measure-overlay {
+  overflow: visible;
+  pointer-events: none;
+}
+
+.measure-arrow-halo {
+  fill: none;
+  stroke: var(--measure-halo);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.measure-arrow-core {
+  fill: var(--measure-ink);
+  stroke: var(--measure-ink);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.measure-label rect {
+  fill: var(--measure-pill-bg);
+  stroke: var(--measure-pill-border);
+  stroke-width: 1.4;
+}
+
+.measure-label text {
+  fill: var(--measure-pill-fg);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+[data-theme="light"] .measure-stage {
+  --measure-halo: rgba(255, 255, 255, 0.94);
+  --measure-ink: #080808;
+  --measure-pill-bg: #ffffff;
+  --measure-pill-fg: #080808;
+  --measure-pill-border: #080808;
+}
+
+[data-theme="dark"] .measure-stage {
+  --measure-halo: rgba(8, 8, 8, 0.82);
+  --measure-ink: #bdff00;
+  --measure-pill-bg: #080808;
+  --measure-pill-fg: #bdff00;
+  --measure-pill-border: #bdff00;
+}
+
+[data-theme="dark"] .measure-sketch {
+  filter: drop-shadow(0 0 0.7px rgba(255, 255, 255, 0.9));
 }
 
 .measure-figure figcaption,
