@@ -11,17 +11,21 @@ const STORAGE = {
   favorites: "veexoz.favorites",
   history: "veexoz.history",
   member: "veexoz.member",
-  memberSeq: "veexoz.memberSeq",
   memberPrompt: "veexoz.memberPrompt",
 };
 
 const FINE_POINTER = window.matchMedia("(hover: hover) and (pointer: fine)");
 const REDUCE_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-// No active promo codes yet. Add future codes with this shape:
+// Add future codes with this shape:
 //   SAVE10: { type: "percent", value: 10 }
 //   FLAT50K: { type: "fixed", value: 50000 }
-const PROMO_CODES = {};
+const PROMO_CODES = {
+  WELCOME50K: { type: "fixed", value: 50000 },
+};
+
+const WELCOME_PROMO = "WELCOME50K";
+const PASS_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
 const PRODUCT_ID_ALIASES = {
   hoodie: "black-n-grey-hoodie",
@@ -235,6 +239,7 @@ const state = {
     input: "",
     applied: "",
     error: "",
+    skipWelcome: false,
   },
   checkoutDraft: {
     name: "",
@@ -429,7 +434,17 @@ function removeCartItem(index) {
   render();
 }
 
+function maybeApplyWelcomeCredit() {
+  if (!state.cart.length) return;
+  if (state.promo.applied || state.promo.error || state.promo.skipWelcome) return;
+  const member = currentMember();
+  if (!member || member.creditUsed) return;
+  state.promo.applied = WELCOME_PROMO;
+  if (!state.promo.input) state.promo.input = WELCOME_PROMO;
+}
+
 function renderCartChrome() {
+  maybeApplyWelcomeCredit();
   const count = cartCount(state.cart);
   const pricing = cartPricing(state.cart);
   const badge = $("#float-badge");
@@ -535,6 +550,9 @@ function applyPromoCode() {
 
 function removePromoCode() {
   captureCheckoutDraft();
+  if (normalizePromoCode(state.promo.applied) === WELCOME_PROMO) {
+    state.promo.skipWelcome = true;
+  }
   state.promo.applied = "";
   state.promo.error = "";
   state.promo.input = "";
@@ -817,6 +835,7 @@ function renderCart() {
   if (!state.cart.length) {
     state.promo.applied = "";
     state.promo.error = "";
+    state.promo.skipWelcome = false;
     root.innerHTML = `
       <div class="panel">
         <h1>Cart</h1>
@@ -830,6 +849,7 @@ function renderCart() {
   if (state.promo.applied && !lookupPromo(state.promo.applied)) {
     state.promo.applied = "";
   }
+  maybeApplyWelcomeCredit();
 
   const pricing = cartPricing(state.cart);
 
@@ -956,10 +976,18 @@ async function submitPreorder(event) {
       total: pricing.total,
       order: payload.Order,
     });
+    if (pricing.promoCode === WELCOME_PROMO) {
+      const member = currentMember();
+      if (member) {
+        member.creditUsed = true;
+        save(STORAGE.member, member);
+      }
+    }
     state.cart = [];
     state.promo.applied = "";
     state.promo.input = "";
     state.promo.error = "";
+    state.promo.skipWelcome = false;
     state.checkoutDraft = { name: "", email: "", number: "" };
     persist();
     renderCartChrome();
@@ -1246,7 +1274,22 @@ function bindAllReveals(root = document) {
 }
 
 function formatMemberId(id) {
-  return `No. ${String(id).padStart(4, "0")}`;
+  const raw = String(id ?? "").trim();
+  if (!raw) return "P1 PASS";
+  if (/^P1-[A-Z0-9]{4}$/i.test(raw)) return raw.toUpperCase();
+  if (/^No\.\s*\d+$/i.test(raw)) {
+    return `No. ${raw.replace(/^No\.\s*/i, "").padStart(4, "0")}`;
+  }
+  if (/^\d+$/.test(raw)) return `No. ${raw.padStart(4, "0")}`;
+  return raw;
+}
+
+function generatePassId() {
+  const bytes = new Uint8Array(4);
+  crypto.getRandomValues(bytes);
+  let code = "";
+  for (const byte of bytes) code += PASS_ALPHABET[byte % PASS_ALPHABET.length];
+  return `P1-${code}`;
 }
 
 function currentMember() {
@@ -1254,13 +1297,23 @@ function currentMember() {
   return member && member.id ? member : null;
 }
 
+function memberSuccessCopy(member) {
+  const passId = formatMemberId(member.id);
+  if (member.creditUsed) {
+    return `Pass ID: ${passId}. Your WELCOME50K welcome credit has already been used.`;
+  }
+  return `Pass ID: ${passId}. Use code WELCOME50K for 50 000 UZS off your first piece.`;
+}
+
 function syncMemberUi() {
   const member = currentMember();
   $$("[data-member-id]").forEach((el) => {
-    el.textContent = member ? formatMemberId(member.id) : "No. 0001";
+    el.textContent = member ? formatMemberId(member.id) : "P1 PASS";
   });
   const form = $("#member-form");
   const success = $("#member-success");
+  const copy = $("#member-success-copy");
+  if (copy && member) copy.textContent = memberSuccessCopy(member);
   if (!form || !success) return;
   form.hidden = Boolean(member);
   success.hidden = !member;
@@ -1285,11 +1338,12 @@ function closeMemberCard() {
   $("#member-dialog")?.close();
 }
 
-function claimMember(event) {
+async function claimMember(event) {
   event.preventDefault();
   const contact = $("#member-contact").value.trim();
   const optin = $("#member-optin").checked;
   const msg = $("#member-msg");
+  const submit = $("#member-submit");
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact);
   const telegramOk = /^@[A-Za-z0-9_]{5,32}$/.test(contact);
   if (!emailOk && !telegramOk) {
@@ -1302,16 +1356,63 @@ function claimMember(event) {
     msg.textContent = "Please agree to receive drop updates.";
     return;
   }
-  const nextId = (Number(load(STORAGE.memberSeq, 0)) || 0) + 1;
-  save(STORAGE.memberSeq, nextId);
-  save(STORAGE.member, {
-    id: nextId,
-    contact,
-    claimedAt: new Date().toISOString(),
-  });
-  markMemberPromptSeen();
-  msg.textContent = "";
-  syncMemberUi();
+
+  const memberCode = generatePassId();
+  const payload = {
+    type: "member_signup",
+    _subject: "VEEXOZ Member Card signup",
+    Name: "Member Card Signup",
+    Email: "",
+    Number: contact,
+    Contact: contact,
+    MemberId: memberCode,
+    Order: `Member Card Signup (${memberCode}) — ${contact} — Welcome credit: WELCOME50K`,
+    Total: "0 UZS",
+  };
+
+  if (submit) {
+    submit.disabled = true;
+    submit.textContent = "Claiming…";
+  }
+  msg.className = "status";
+  msg.textContent = "Claiming…";
+
+  try {
+    const response = await fetch(ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload),
+    });
+    const data = await response.json();
+    if (String(data.success) !== "true") throw new Error("claim failed");
+
+    let displayId = memberCode;
+    if (data.memberNumber != null && String(data.memberNumber).trim() !== "") {
+      displayId = formatMemberId(data.memberNumber);
+    }
+
+    save(STORAGE.member, {
+      id: displayId,
+      passId: memberCode,
+      memberNumber: data.memberNumber ?? null,
+      contact,
+      claimedAt: new Date().toISOString(),
+      creditUsed: false,
+    });
+    markMemberPromptSeen();
+    msg.textContent = "";
+    syncMemberUi();
+    renderCart();
+    renderCartChrome();
+  } catch {
+    msg.className = "err";
+    msg.textContent = "Could not claim your card. Please try again.";
+  } finally {
+    if (submit) {
+      submit.disabled = false;
+      submit.textContent = "CLAIM MY CARD";
+    }
+  }
 }
 
 function bindMemberTilt(card) {
