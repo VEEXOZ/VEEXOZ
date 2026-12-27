@@ -23,7 +23,7 @@
   <meta name="apple-mobile-web-app-title" content="VEEXOZ™">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <link rel="stylesheet" href="css/styles.css?v=23">
+  <link rel="stylesheet" href="css/styles.css?v=24">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -155,18 +155,16 @@
         <p class="membership-lede">Free member card · 50 000 UZS off your first piece</p>
         <div class="membership-layout">
           <div class="member-stage">
+            <div class="member-card-ghost" aria-hidden="true"></div>
             <div class="member-card" data-member-card>
               <div class="member-card-sheen" aria-hidden="true"></div>
-              <div class="member-card-top">
-                <img class="logo-light" src="brand/logo-mark.svg" alt="">
-                <img class="logo-dark" src="brand/logo-mark-white.svg" alt="">
-                <span>P1 · OFF SCRIPT</span>
-              </div>
-              <p class="member-card-brand">VEEXOZ · MEMBERS</p>
-              <p class="member-card-title">MEMBER</p>
-              <div class="member-card-meta">
-                <span data-member-id>P1 PASS</span>
-                <span>VXZ</span>
+              <span class="member-card-stripe" aria-hidden="true"></span>
+              <img class="member-card-bolt logo-light" src="brand/logo-mark.svg" alt="">
+              <img class="member-card-bolt logo-dark" src="brand/logo-mark-white.svg" alt="">
+              <div class="member-card-copy">
+                <p class="member-card-brand">VEEXOZ</p>
+                <p class="member-card-pass" data-member-id>P1 PASS</p>
+                <p class="member-card-motto">OFF SCRIPT</p>
               </div>
             </div>
           </div>
@@ -315,18 +313,16 @@
   <dialog id="member-dialog" class="member-dialog" aria-labelledby="member-title">
     <button type="button" class="member-close" id="member-close" aria-label="Close">×</button>
     <div class="member-stage member-stage-modal">
+      <div class="member-card-ghost" aria-hidden="true"></div>
       <div class="member-card" data-member-card>
         <div class="member-card-sheen" aria-hidden="true"></div>
-        <div class="member-card-top">
-          <img class="logo-light" src="brand/logo-mark.svg" alt="">
-          <img class="logo-dark" src="brand/logo-mark-white.svg" alt="">
-          <span>P1 · OFF SCRIPT</span>
-        </div>
-        <p class="member-card-brand">VEEXOZ · MEMBERS</p>
-        <p class="member-card-title">MEMBER</p>
-        <div class="member-card-meta">
-          <span data-member-id>P1 PASS</span>
-          <span>VXZ</span>
+        <span class="member-card-stripe" aria-hidden="true"></span>
+        <img class="member-card-bolt logo-light" src="brand/logo-mark.svg" alt="">
+        <img class="member-card-bolt logo-dark" src="brand/logo-mark-white.svg" alt="">
+        <div class="member-card-copy">
+          <p class="member-card-brand">VEEXOZ</p>
+          <p class="member-card-pass" data-member-id>P1 PASS</p>
+          <p class="member-card-motto">OFF SCRIPT</p>
         </div>
       </div>
     </div>
@@ -363,6 +359,6 @@
     <button type="button" class="btn ghost wide" id="success-close">Continue shopping</button>
   </dialog>
 
-  <script src="js/app.js?v=20"></script>
+  <script src="js/app.js?v=24"></script>
 </body>
 </html>

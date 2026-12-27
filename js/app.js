@@ -1559,20 +1559,6 @@ async function claimMember(event) {
   }
 }
 
-function bindMemberTilt(card) {
-  if (!card || REDUCE_MOTION.matches) return;
-  const rest = "rotateX(4deg) rotateY(-6deg)";
-  card.addEventListener("pointermove", (event) => {
-    const rect = card.getBoundingClientRect();
-    const x = (event.clientX - rect.left) / rect.width - 0.5;
-    const y = (event.clientY - rect.top) / rect.height - 0.5;
-    card.style.transform = `rotateX(${(-y * 16).toFixed(2)}deg) rotateY(${(x * 18).toFixed(2)}deg)`;
-  });
-  card.addEventListener("pointerleave", () => {
-    card.style.transform = rest;
-  });
-}
-
 function bindScrollReveal() {
   const nodes = $$(".reveal-on-scroll");
   if (!nodes.length) return;
@@ -1607,7 +1593,6 @@ function bindStudio() {
   bindAllReveals();
   bindScrollReveal();
   syncMemberUi();
-  $$("[data-member-card]").forEach((card) => bindMemberTilt(card));
   $("#member-form")?.addEventListener("submit", claimMember);
   $("#member-close")?.addEventListener("click", closeMemberCard);
   $("#member-dismiss")?.addEventListener("click", closeMemberCard);
