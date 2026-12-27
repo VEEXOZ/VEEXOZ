@@ -5,6 +5,8 @@ const PRICE = 449000;
 const SET_DISCOUNT_RATE = 0.15;
 const HOODIE_ID = "black-n-grey-hoodie";
 const PANTS_ID = "black-n-grey-pants";
+const SET_ID = "black-n-grey-set";
+const SET_PRICE = Math.round(PRICE * 2 * (1 - SET_DISCOUNT_RATE));
 const SIZES = ["S", "M", "L", "XL", "XXL"];
 const STORAGE = {
   cart: "veexoz.cart",
@@ -30,6 +32,7 @@ const PASS_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const PRODUCT_ID_ALIASES = {
   hoodie: "black-n-grey-hoodie",
   pants: "black-n-grey-pants",
+  set: "black-n-grey-set",
   "colorblock-hoodie": "black-n-grey-hoodie",
   "colorblock-sweatpants": "black-n-grey-pants",
 };
@@ -94,6 +97,26 @@ const PRODUCTS = {
         ["XXL", "90–104", "79", "111"],
       ],
     },
+  },
+  "black-n-grey-set": {
+    id: "black-n-grey-set",
+    name: "Black n' Grey Set",
+    price: SET_PRICE,
+    description:
+      "The Black n' Grey Hoodie and Black n' Grey Sweatpants together. One size adds both pieces, with the automatic 15% set discount.",
+    fit: [
+      "Hoodie: oversized boxy fit, kangaroo pocket, ribbed cuffs and hem, Off Script across the back",
+      "Sweatpants: wide-leg cut, drawstring waist, two back welt pockets, VEEXOZ bolt on the left hip",
+      "Heavyweight 420–460 GSM 3-thread loopback cotton fleece on both pieces",
+      "True to size for an oversized streetwear fit",
+    ],
+    images: [
+      { src: "products/black-n-grey-hoodie-front.jpg", alt: "Black n' Grey Hoodie front view", label: "Hoodie front" },
+      { src: "products/black-n-grey-hoodie-back.jpg", alt: "Black n' Grey Hoodie back view", label: "Hoodie back" },
+      { src: "products/black-n-grey-hoodie-cuff.jpg", alt: "Black n' Grey Hoodie ribbed cuff with woven VEEXOZ tag", label: "Cuff tag" },
+      { src: "products/black-n-grey-pants-front.jpg", alt: "Black n' Grey Sweatpants front view", label: "Sweatpants front" },
+      { src: "products/black-n-grey-pants-back.jpg", alt: "Black n' Grey Sweatpants back view", label: "Sweatpants back" },
+    ],
   },
 };
 
@@ -234,6 +257,7 @@ const state = {
   productUi: {
     "black-n-grey-hoodie": { size: "", qty: 1, slide: 0 },
     "black-n-grey-pants": { size: "", qty: 1, slide: 0 },
+    "black-n-grey-set": { size: "", qty: 1, slide: 0 },
   },
   promo: {
     input: "",
@@ -372,6 +396,7 @@ function route() {
     home: "VEEXOZ | VXZ",
     "black-n-grey-hoodie": "Black n' Grey Hoodie | VEEXOZ",
     "black-n-grey-pants": "Black n' Grey Sweatpants | VEEXOZ",
+    "black-n-grey-set": "Black n' Grey Set | VEEXOZ",
     history: "Purchase History | VEEXOZ",
     favorites: "Favorites | VEEXOZ",
     cart: "Cart | VEEXOZ",
@@ -381,33 +406,11 @@ function route() {
   setMenu(false);
   window.scrollTo(0, 0);
   render();
-  if (scrollToLineupAfterRoute && active === "home") {
-    scrollToLineupAfterRoute = false;
-    requestAnimationFrame(() => scrollToLineup());
-  }
-}
-
-let scrollToLineupAfterRoute = false;
-
-function scrollToLineup() {
-  const target = $("#lineup") || $(".lineup-grid");
-  if (!target) return;
-  target.scrollIntoView({
-    behavior: REDUCE_MOTION.matches ? "auto" : "smooth",
-    block: "start",
-  });
 }
 
 function shopTheSet(event) {
   event?.preventDefault();
-  if (currentRoute() === "home") {
-    if (location.hash !== "#home") history.replaceState(null, "", "#home");
-    scrollToLineup();
-    return;
-  }
-  scrollToLineupAfterRoute = true;
-  if ((location.hash || "#home") === "#home") route();
-  else location.hash = "#home";
+  location.hash = `#${SET_ID}`;
 }
 
 function isFavorite(id) {
@@ -488,7 +491,7 @@ function renderCartChrome() {
 
 function setCalloutMarkup() {
   return `
-    <a class="set-callout" href="#home" data-shop-set>
+    <a class="set-callout" href="#black-n-grey-set" data-shop-set>
       <p class="set-callout-kicker">Set offer</p>
       <p>Buy the Black n' Grey Hoodie and Black n' Grey Sweatpants together for an automatic <strong>15% set discount</strong>.</p>
       <span class="set-callout-cta">Shop the set · 763 300 UZS</span>
@@ -1096,9 +1099,103 @@ function renderHistory() {
   `;
 }
 
+function addSetToCart() {
+  const size = state.productUi[SET_ID].size;
+  if (!size) return false;
+  for (const productId of [HOODIE_ID, PANTS_ID]) {
+    const product = PRODUCTS[productId];
+    const existing = state.cart.find((item) => item.id === productId && item.size === size);
+    if (existing) existing.qty = Math.min(10, existing.qty + 1);
+    else state.cart.push({ id: productId, name: product.name, size, qty: 1 });
+  }
+  persist();
+  renderCartChrome();
+  return true;
+}
+
+function renderSet() {
+  const product = PRODUCTS[SET_ID];
+  const ui = state.productUi[SET_ID];
+  const root = $(`#view-${SET_ID}`);
+  if (!root) return;
+  root.innerHTML = `
+    <a class="back" href="#home">← All products</a>
+    <div class="product-layout">
+      ${galleryMarkup(product)}
+      <div class="product-info">
+        <p class="studio-kicker product-index">P1 / 01.0 Black n' Grey Set</p>
+        <p class="kicker">VXZ</p>
+        <h1>${product.name}</h1>
+        <p class="price set-price"><s>${formatUZS(PRICE * 2)}</s> ${formatUZS(SET_PRICE)}</p>
+        <p class="set-discount-note">15% set discount</p>
+        ${policyLineMarkup()}
+        <p class="lede">${product.description}</p>
+        ${fitMarkup(product)}
+        <div class="section-label">
+          <h2>Size</h2>
+          <span class="chart-links">
+            <button type="button" class="linkish" data-chart="${HOODIE_ID}">Hoodie size chart</button>
+            <button type="button" class="linkish" data-chart="${PANTS_ID}">Sweatpants size chart</button>
+          </span>
+        </div>
+        <p class="muted">One size adds both the hoodie and the sweatpants.</p>
+        <div class="sizes" role="group" aria-label="Set size">
+          ${SIZES.map(
+            (size) =>
+              `<button type="button" data-size="${size}" aria-pressed="${ui.size === size}">${size}</button>`
+          ).join("")}
+        </div>
+        <div class="actions" style="margin-top:18px">
+          <button type="button" class="btn" data-add-set>Add set to cart</button>
+        </div>
+        <button type="button" class="btn ghost wide" data-preorder-set style="margin-top:10px">Pre-order</button>
+        <p class="err" data-err="${SET_ID}" role="alert"></p>
+      </div>
+    </div>
+  `;
+
+  $$("[data-size]", root).forEach((btn) => {
+    btn.addEventListener("click", () => {
+      ui.size = btn.dataset.size;
+      $$("[data-size]", root).forEach((other) => {
+        other.setAttribute("aria-pressed", String(other === btn));
+      });
+      $(`[data-err="${SET_ID}"]`).textContent = "";
+    });
+  });
+  $("[data-add-set]", root).addEventListener("click", () => {
+    const err = $(`[data-err="${SET_ID}"]`);
+    if (!addSetToCart()) {
+      err.className = "err";
+      err.textContent = "Choose a size first.";
+      return;
+    }
+    err.className = "status";
+    err.textContent = "Set added to cart.";
+  });
+  $("[data-preorder-set]", root).addEventListener("click", () => {
+    const err = $(`[data-err="${SET_ID}"]`);
+    if (!ui.size) {
+      err.className = "err";
+      err.textContent = "Choose a size first.";
+      return;
+    }
+    addSetToCart();
+    location.hash = "#cart";
+    openCheckout();
+  });
+  $$("[data-chart]", root).forEach((btn) => {
+    btn.addEventListener("click", () => openChart(btn.dataset.chart));
+  });
+  bindGallery(SET_ID);
+  setSlide(SET_ID, ui.slide, false);
+  bindReveal($(`[data-gallery="${SET_ID}"]`));
+}
+
 function render() {
   renderProduct("black-n-grey-hoodie");
   renderProduct("black-n-grey-pants");
+  renderSet();
   renderCart();
   renderFavorites();
   renderHistory();
@@ -1605,7 +1702,7 @@ function bindChrome() {
   );
   document.addEventListener("keydown", (event) => {
     const routeName = currentRoute();
-    if (routeName !== "black-n-grey-hoodie" && routeName !== "black-n-grey-pants") return;
+    if (routeName !== "black-n-grey-hoodie" && routeName !== "black-n-grey-pants" && routeName !== "black-n-grey-set") return;
     if (event.key === "ArrowRight") setSlide(routeName, state.productUi[routeName].slide + 1);
     if (event.key === "ArrowLeft") setSlide(routeName, state.productUi[routeName].slide - 1);
   });
