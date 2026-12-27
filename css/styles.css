@@ -365,16 +365,18 @@ button {
 
 main {
   min-height: calc(100svh - var(--chrome-h));
-  padding: 28px 16px 148px;
+  padding: 48px 20px 168px;
 }
 
 #view-home {
   min-height: calc(100svh - var(--chrome-h) - 24px);
+  padding-bottom: 36px;
 }
 
 .hero {
   max-width: 1080px;
-  margin: 0 auto 28px;
+  margin: 0 auto;
+  padding: 56px 0 28px;
   text-align: center;
 }
 
@@ -411,7 +413,10 @@ main {
 .hero p {
   color: var(--muted);
   max-width: 520px;
-  margin: 14px auto 0;
+  margin: 18px auto 0;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-size: 0.82rem;
 }
 
 .rule {
@@ -450,7 +455,7 @@ main {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  padding: 12px 14px 16px;
+  padding: 22px 22px 28px;
   box-sizing: border-box;
 }
 
@@ -496,7 +501,7 @@ main {
 .set-callout {
   display: block;
   max-width: 1080px;
-  margin: 18px auto 0;
+  margin: 88px auto 0;
   background: var(--callout-bg);
   color: var(--callout-fg);
   border: 1px solid var(--callout-border);
@@ -504,6 +509,13 @@ main {
   padding: 14px 16px;
   text-decoration: none;
   cursor: pointer;
+}
+
+.set-callout-title {
+  margin: 0 0 8px;
+  color: var(--callout-fg);
+  font-weight: 800;
+  font-size: 1.15rem;
 }
 
 .set-callout-cta {
@@ -1544,12 +1556,21 @@ body:has(#member-dialog[open]) .float-promo {
   }
 
   main {
-    padding-left: 12px;
-    padding-right: 12px;
+    padding: 36px 16px 160px;
+  }
+
+  .hero {
+    padding: 36px 0 12px;
+  }
+
+  .studio-block,
+  .membership-block,
+  .set-callout {
+    margin-top: 64px;
   }
 
   .grid {
-    gap: 10px;
+    gap: 28px 16px;
   }
 
   .card {
@@ -1668,7 +1689,7 @@ body:has(#member-dialog[open]) .float-promo {
 .registry-block,
 .membership-block {
   max-width: 1080px;
-  margin: 28px auto 0;
+  margin: 88px auto 0;
 }
 
 .studio-head h2,
@@ -1682,7 +1703,8 @@ body:has(#member-dialog[open]) .float-promo {
 }
 
 .lineup-grid {
-  margin-top: 16px;
+  margin-top: 8px;
+  gap: 36px 28px;
 }
 
 .lineup-card {
@@ -1706,8 +1728,12 @@ body:has(#member-dialog[open]) .float-promo {
 
 .lineup-card .card-body {
   background: transparent;
-  padding-left: 2px;
-  padding-right: 2px;
+  padding: 18px 4px 0;
+}
+
+.lineup-card .card-body h2 {
+  min-height: 0;
+  font-size: 1rem;
 }
 
 .lineup-index {
@@ -1850,7 +1876,7 @@ body:has(#member-dialog[open]) .float-promo {
 .registry-lede,
 .membership-lede,
 .member-lede {
-  margin: 0;
+  margin: 12px 0 28px;
   color: var(--muted);
 }
 
@@ -2212,6 +2238,7 @@ body:has(#member-dialog[open]) .float-promo {
 @media (max-width: 799px) {
   .lineup-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 16px;
   }
 
   .lineup-card-set {

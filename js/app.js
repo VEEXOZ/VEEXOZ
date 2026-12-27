@@ -492,9 +492,9 @@ function renderCartChrome() {
 function setCalloutMarkup() {
   return `
     <a class="set-callout" href="#black-n-grey-set" data-shop-set>
-      <p class="set-callout-kicker">Set offer</p>
-      <p>Buy the Black n' Grey Hoodie and Black n' Grey Sweatpants together for an automatic <strong>15% set discount</strong>.</p>
-      <span class="set-callout-cta">Shop the set · 763 300 UZS</span>
+      <p class="set-callout-title">The Black n' Grey Set</p>
+      <p>Hoodie + Sweatpants · 15% off · 763 300 UZS</p>
+      <span class="set-callout-cta">Shop the set</span>
     </a>
   `;
 }
@@ -689,8 +689,6 @@ function renderProduct(productId) {
     <div class="product-layout">
       ${galleryMarkup(product)}
       <div class="product-info">
-        <p class="studio-kicker product-index">${product.id === HOODIE_ID ? "P1 / 01.1 Black n' Grey Hoodie" : "P1 / 01.2 Black n' Grey Sweatpants"}</p>
-        <p class="kicker">VXZ</p>
         <h1>${product.name}</h1>
         <p class="price">${formatUZS(product.price)}</p>
         ${setCalloutMarkup()}
@@ -1123,8 +1121,6 @@ function renderSet() {
     <div class="product-layout">
       ${galleryMarkup(product)}
       <div class="product-info">
-        <p class="studio-kicker product-index">P1 / 01.0 Black n' Grey Set</p>
-        <p class="kicker">VXZ</p>
         <h1>${product.name}</h1>
         <p class="price set-price"><s>${formatUZS(PRICE * 2)}</s> ${formatUZS(SET_PRICE)}</p>
         <p class="set-discount-note">15% set discount</p>
@@ -1138,7 +1134,6 @@ function renderSet() {
             <button type="button" class="linkish" data-chart="${PANTS_ID}">Sweatpants size chart</button>
           </span>
         </div>
-        <p class="muted">One size adds both the hoodie and the sweatpants.</p>
         <div class="sizes" role="group" aria-label="Set size">
           ${SIZES.map(
             (size) =>
