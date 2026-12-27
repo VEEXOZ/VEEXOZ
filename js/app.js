@@ -1395,7 +1395,8 @@ function bindAllReveals(root = document) {
 
 function formatMemberId(id) {
   const raw = String(id ?? "").trim();
-  if (!raw) return "P1 PASS";
+  if (!raw) return "X PASS";
+  if (/^X-[A-Z0-9]{4}$/i.test(raw)) return raw.toUpperCase();
   if (/^P1-[A-Z0-9]{4}$/i.test(raw)) return raw.toUpperCase();
   if (/^No\.\s*\d+$/i.test(raw)) {
     return `No. ${raw.replace(/^No\.\s*/i, "").padStart(4, "0")}`;
@@ -1409,7 +1410,7 @@ function generatePassId() {
   crypto.getRandomValues(bytes);
   let code = "";
   for (const byte of bytes) code += PASS_ALPHABET[byte % PASS_ALPHABET.length];
-  return `P1-${code}`;
+  return `X-${code}`;
 }
 
 function currentMember() {
@@ -1428,7 +1429,7 @@ function memberSuccessCopy(member) {
 function syncMemberUi() {
   const member = currentMember();
   $$("[data-member-id]").forEach((el) => {
-    el.textContent = member ? formatMemberId(member.id) : "P1 PASS";
+    el.textContent = member ? formatMemberId(member.id) : "X PASS";
   });
   const form = $("#member-form");
   const success = $("#member-success");
@@ -1504,13 +1505,13 @@ async function claimMember(event) {
   const memberCode = generatePassId();
   const payload = {
     type: "member_signup",
-    _subject: "VEEXOZ Member Card signup",
-    Name: "Member Card Signup",
+    _subject: "VEEXOZ X Pass signup",
+    Name: "X Pass Signup",
     Email: "",
     Number: contact,
     Contact: contact,
     MemberId: memberCode,
-    Order: `Member Card Signup (${memberCode}) — ${contact} — Welcome credit: NEW50`,
+    Order: `X Pass Signup (${memberCode}) — ${contact} — Welcome credit: NEW50`,
     Total: "0 UZS",
   };
 
@@ -1550,11 +1551,11 @@ async function claimMember(event) {
     renderCartChrome();
   } catch {
     msg.className = "err";
-    msg.textContent = "Could not claim your card. Please try again.";
+    msg.textContent = "Could not claim your X Pass. Please try again.";
   } finally {
     if (submit) {
       submit.disabled = false;
-      submit.textContent = "CLAIM MY CARD";
+      submit.textContent = "CLAIM MY X PASS";
     }
   }
 }
