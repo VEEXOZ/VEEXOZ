@@ -1634,7 +1634,7 @@ body:has(#member-dialog[open]) .float-promo {
 .marquee-track {
   display: flex;
   width: max-content;
-  animation: marquee-scroll 36s linear infinite;
+  animation: marquee-scroll 42.5s linear infinite;
   will-change: transform;
 }
 
