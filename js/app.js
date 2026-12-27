@@ -23,10 +23,10 @@ const REDUCE_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)");
 //   SAVE10: { type: "percent", value: 10 }
 //   FLAT50K: { type: "fixed", value: 50000 }
 const PROMO_CODES = {
-  WELCOME50K: { type: "fixed", value: 50000 },
+  NEW50: { type: "fixed", value: 50000 },
 };
 
-const WELCOME_PROMO = "WELCOME50K";
+const WELCOME_PROMO = "NEW50";
 const PASS_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
 const PRODUCT_ID_ALIASES = {
@@ -1420,9 +1420,9 @@ function currentMember() {
 function memberSuccessCopy(member) {
   const passId = formatMemberId(member.id);
   if (member.creditUsed) {
-    return `Pass ID: ${passId}. Your WELCOME50K welcome credit has already been used.`;
+    return `Pass ID: ${passId}. Your NEW50 welcome credit has already been used.`;
   }
-  return `Pass ID: ${passId}. Use code WELCOME50K for 50 000 UZS off your first piece.`;
+  return `Pass ID: ${passId}. Use code NEW50 for 50 000 UZS off your first piece.`;
 }
 
 function syncMemberUi() {
@@ -1510,7 +1510,7 @@ async function claimMember(event) {
     Number: contact,
     Contact: contact,
     MemberId: memberCode,
-    Order: `Member Card Signup (${memberCode}) — ${contact} — Welcome credit: WELCOME50K`,
+    Order: `Member Card Signup (${memberCode}) — ${contact} — Welcome credit: NEW50`,
     Total: "0 UZS",
   };
 
